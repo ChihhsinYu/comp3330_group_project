@@ -1,2 +1,2 @@
-# comp3330_group_project
-## navEase
+# COMP3330_Group_Project
+## NavEase
