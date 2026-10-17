@@ -7,14 +7,13 @@ plugins {
 }
 
 android {
-    // Aligned package namespace with NavEase project conventions
-    namespace = "com.example.navease"
+    namespace = "com.example.myapplication"
     
     // Configured stable Android SDK 34 for maximum library compatibility
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.navease"
+        applicationId = "com.example.myapplication"
         minSdk = 26 // Android 8.0 required for Foreground Services notification channels
         targetSdk = 34
         versionCode = 1
