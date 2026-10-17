@@ -2,13 +2,15 @@ package com.example.myapplication.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.local.ObstacleDao
 import com.example.data.local.ObstacleEntity
-import com.example.myapplication.data.local.dao.ObstacleDao
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -17,24 +19,20 @@ class MapViewModel(
     private val routingEngine: RoutingEngine
 ) : ViewModel() {
 
-    private val _obstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
-    val obstacles: StateFlow<List<ObstacleEntity>> = _obstacles.asStateFlow()
+    // Automatically observes Room database updates in real time
+    val obstacles: StateFlow<List<ObstacleEntity>> = obstacleDao.getAllObstacles()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubsubscribed(5000),
+            initialValue = emptyList()
+        )
 
     private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
     val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
 
-    init {
-        loadObstacles()
-    }
-
-    private fun loadObstacles() {
-        viewModelScope.launch {
-            _obstacles.value = obstacleDao.getAllObstacles()
-        }
-    }
-
     /**
-     * Records an obstacle pin directly into the database and refreshes map markers.
+     * Records an obstacle pin directly into the Room database.
+     * Room automatically triggers `obstacles` StateFlow to emit updated pins.
      */
     fun addObstaclePin(latLng: LatLng) {
         viewModelScope.launch {
@@ -50,7 +48,6 @@ class MapViewModel(
                 isUploaded = false
             )
             obstacleDao.insertObstacle(newObstacle)
-            loadObstacles() // Refresh map markers instantly
         }
     }
 
@@ -63,7 +60,7 @@ class MapViewModel(
                 origin = origin,
                 destination = destination,
                 rawRoutePoints = rawPoints,
-                obstacles = _obstacles.value
+                obstacles = obstacles.value
             )
             _routePoints.value = safeRoute
         }
