@@ -1,6 +1,6 @@
 package com.example.myapplication.util
 
-import com.example.myapplication.data.local.entity.ObstacleEntity
+import com.example.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.PolyUtil
 import kotlinx.coroutines.Dispatchers
