@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.myapplication.data.local.entity.ObstacleEntity
+import com.example.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -59,7 +59,7 @@ fun MapScreen(
                         position = LatLng(obstacle.latitude, obstacle.longitude)
                     ),
                     title = obstacle.type,
-                    snippet = "Severity: ${obstacle.severity}",
+                    snippet = obstacle.description ?: "Floor: ${obstacle.floor}",
                     icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)
                 )
             }
