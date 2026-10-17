@@ -15,28 +15,26 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-
         if (savedInstanceState == null) {
             loadFragment(MapNavigationFragment())
         }
 
-        //switch page
-        findViewById<Button>(R.id.btn_nav_map).setOnClickListener {
+        // Navigation tab listeners
+        findViewById<Button>(R.id.btn_nav_map)?.setOnClickListener {
             loadFragment(MapNavigationFragment())
         }
 
-        findViewById<Button>(R.id.btn_nav_report).setOnClickListener {
+        findViewById<Button>(R.id.btn_nav_report)?.setOnClickListener {
             loadFragment(ObstacleReportFragment())
         }
 
-        findViewById<Button>(R.id.btn_nav_hub).setOnClickListener {
+        findViewById<Button>(R.id.btn_nav_hub)?.setOnClickListener {
             loadFragment(AccessibilityHubFragment())
         }
     }
