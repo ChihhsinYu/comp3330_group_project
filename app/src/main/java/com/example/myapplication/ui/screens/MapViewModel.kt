@@ -2,8 +2,8 @@ package com.example.myapplication.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.local.ObstacleEntity
 import com.example.myapplication.data.local.dao.ObstacleDao
-import com.example.myapplication.data.local.entity.ObstacleEntity
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,10 +40,14 @@ class MapViewModel(
         viewModelScope.launch {
             val newObstacle = ObstacleEntity(
                 id = UUID.randomUUID().toString(),
+                type = "User Recorded Obstacle",
+                description = "Reported via long-press on Map",
                 latitude = latLng.latitude,
                 longitude = latLng.longitude,
-                type = "Recorded Obstacle",
-                severity = 3
+                floor = 0,
+                imageUrl = null,
+                timestamp = System.currentTimeMillis(),
+                isUploaded = false
             )
             obstacleDao.insertObstacle(newObstacle)
             loadObstacles() // Refresh map markers instantly
