@@ -37,3 +37,10 @@ class ObstacleRepository @Inject constructor(
         throw lastError ?: IllegalStateException("Upload failed after retries")
     }
 }
+data class CheckInSummary(
+    val count: Int = 0,
+    val entranceOk: Boolean = false,
+    val bathroomOk: Boolean = false,
+    val liftOk: Boolean = false,
+    val latestTimestamp: Long = 0L
+)

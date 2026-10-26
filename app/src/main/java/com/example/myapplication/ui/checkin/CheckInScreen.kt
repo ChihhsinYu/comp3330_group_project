@@ -1,8 +1,24 @@
 package com.example.myapplication.ui.checkin
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -25,16 +41,19 @@ fun CheckInScreen(
         Text(placeName, style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(4.dp))
 
-        state.summary?.let { s ->
-            if (s.count > 0) {
+        val summary = state.summary
+        if (summary != null) {
+            if (summary.count > 0) {
                 Text(
-                    "${s.count} check-ins · last updated " +
-                            android.text.format.DateUtils.getRelativeTimeSpanString(s.latestTimestamp),
+                    "${summary.count} check-ins · last updated " +
+                            android.text.format.DateUtils.getRelativeTimeSpanString(summary.latestTimestamp),
                     style = MaterialTheme.typography.bodySmall
                 )
             } else {
-                Text("No check-ins yet — be the first!",
-                    style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "No check-ins yet — be the first!",
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
 
@@ -42,7 +61,7 @@ fun CheckInScreen(
 
         ToggleRow("Step-free entrance", state.entranceOk) { viewModel.toggleEntrance() }
         ToggleRow("Accessible bathroom", state.bathroomOk) { viewModel.toggleBathroom() }
-        ToggleRow("Lift available",      state.liftOk)     { viewModel.toggleLift() }
+        ToggleRow("Lift available", state.liftOk) { viewModel.toggleLift() }
 
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
@@ -52,9 +71,10 @@ fun CheckInScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        state.error?.let {
+        val err = state.error
+        if (err != null) {
             Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.error)
+            Text(err, color = MaterialTheme.colorScheme.error)
         }
 
         Spacer(Modifier.weight(1f))
@@ -72,7 +92,7 @@ fun CheckInScreen(
 private fun ToggleRow(label: String, checked: Boolean, onChange: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = { onChange() })

@@ -2,9 +2,9 @@ package com.example.myapplication.ui.checkin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.navease.data.model.CheckIn
-import com.example.navease.data.repository.CheckInRepository
-import com.example.navease.data.repository.CheckInSummary
+import com.example.myapplication.data.model.CheckIn
+import com.example.myapplication.data.model.CheckInRepository
+import com.example.myapplication.data.model.CheckInSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,10 +30,21 @@ class CheckInViewModel @Inject constructor(
     private val _state = MutableStateFlow(CheckInUiState())
     val state: StateFlow<CheckInUiState> = _state
 
-    fun toggleEntrance() { _state.value = _state.value.copy(entranceOk = !_state.value.entranceOk) }
-    fun toggleBathroom() { _state.value = _state.value.copy(bathroomOk = !_state.value.bathroomOk) }
-    fun toggleLift()     { _state.value = _state.value.copy(liftOk = !_state.value.liftOk) }
-    fun setNotes(s: String) { _state.value = _state.value.copy(notes = s) }
+    fun toggleEntrance() {
+        _state.value = _state.value.copy(entranceOk = !_state.value.entranceOk)
+    }
+
+    fun toggleBathroom() {
+        _state.value = _state.value.copy(bathroomOk = !_state.value.bathroomOk)
+    }
+
+    fun toggleLift() {
+        _state.value = _state.value.copy(liftOk = !_state.value.liftOk)
+    }
+
+    fun setNotes(s: String) {
+        _state.value = _state.value.copy(notes = s)
+    }
 
     fun loadSummary(placeName: String) {
         viewModelScope.launch {

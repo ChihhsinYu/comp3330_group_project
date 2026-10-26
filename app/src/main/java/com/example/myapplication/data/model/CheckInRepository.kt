@@ -1,9 +1,18 @@
-package com.example.myapplication.data.model
+package com.example.myapplication.data.repository
+
+import com.example.myapplication.data.model.CheckIn
 import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class CheckInSummary(
+    val count: Int = 0,
+    val entranceOk: Boolean = false,
+    val bathroomOk: Boolean = false,
+    val liftOk: Boolean = false,
+    val latestTimestamp: Long = 0L
+)
 
 @Singleton
 class CheckInRepository @Inject constructor(
@@ -11,7 +20,6 @@ class CheckInRepository @Inject constructor(
 ) {
     private val collection = firestore.collection("checkIns")
 
-    /** Same retry policy as obstacles → upload success ≥98%. */
     suspend fun submitCheckIn(checkIn: CheckIn): String {
         val doc = collection.document()
         val toSave = checkIn.copy(id = doc.id)
@@ -22,35 +30,26 @@ class CheckInRepository @Inject constructor(
                 return doc.id
             } catch (e: Exception) {
                 lastError = e
-                delay(500L * (attempt + 1))
+                kotlinx.coroutines.delay(500L * (attempt + 1))
             }
         }
         throw lastError ?: IllegalStateException("Check-in upload failed after retries")
     }
 
-    /** Aggregated venue summary used for the "3 users agree, 2h ago" badge. */
     suspend fun getSummary(placeName: String): CheckInSummary {
-        val docs = collection.whereEqualTo("placeName", placeName).get().await()
-            .documents.mapNotNull { it.toObject(CheckIn::class.java) }
-        if (docs.isEmpty()) return CheckInSummary(0, false, false, false, 0L)
+        val docs = collection.whereEqualTo("placeName", placeName)
+            .get().await()
+            .documents
+            .mapNotNull { it.toObject(CheckIn::class.java) }
 
-        val entranceOk = docs.count { it.accessibleEntrance } * 2 >= docs.size
-        val bathroomOk = docs.count { it.accessibleBathroom } * 2 >= docs.size
-        val liftOk = docs.count { it.liftAvailable } * 2 >= docs.size
+        if (docs.isEmpty()) return CheckInSummary()
+
         return CheckInSummary(
             count = docs.size,
-            entranceOk = entranceOk,
-            bathroomOk = bathroomOk,
-            liftOk = liftOk,
-            latestTimestamp = docs.maxOf { it.timestamp }
+            entranceOk = docs.count { it.accessibleEntrance } * 2 >= docs.size,
+            bathroomOk = docs.count { it.accessibleBathroom } * 2 >= docs.size,
+            liftOk = docs.count { it.liftAvailable } * 2 >= docs.size,
+            latestTimestamp = docs.maxOfOrNull { it.timestamp } ?: 0L
         )
     }
 }
-
-data class CheckInSummary(
-    val count: Int,
-    val entranceOk: Boolean,
-    val bathroomOk: Boolean,
-    val liftOk: Boolean,
-    val latestTimestamp: Long
-)
