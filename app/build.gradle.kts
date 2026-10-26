@@ -51,10 +51,6 @@ android {
         compose = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
-    }
-
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -97,7 +93,7 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
 
     // -------------------------------------------------------------------------
-    // WEEK 3-4 DELIVERABLES: Google Maps SDK & Location Services
+    // Google Maps SDK & Location Services
     // -------------------------------------------------------------------------
     // Jetpack Compose wrapper for Google Maps rendering (Target: Map FPS >= 55)
     implementation("com.google.maps.android:maps-compose:4.3.3")
@@ -110,6 +106,29 @@ dependencies {
 
     // Android Maps Utils (Polyline decoding for step-free route rendering)
     implementation("com.google.maps.android:android-maps-utils:3.8.0")
+
+    // CameraX
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
+
+    // ML Kit
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:object-detection:17.0.2")
+
+    // Firestore
+    implementation(platform("com.google.firebase:firebase-bom:33.4.0"))
+    implementation("com.google.firebase:firebase-firestore-ktx")
+
+    // Coroutines + Play Services bridge
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+
+    // Hilt
+    implementation("com.google.dagger:hilt-android:2.51.1")
+    kapt("com.google.dagger:hilt-android-compiler:2.51.1")
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
     // -------------------------------------------------------------------------
     // Testing Frameworks (Target: Route Accuracy & Performance Verification)
