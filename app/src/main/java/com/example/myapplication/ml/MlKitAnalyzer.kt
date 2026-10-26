@@ -1,7 +1,4 @@
-// under ml directory later i need to change
-
-
-package com.example.navease.ml
+package com.example.myapplication.ml
 
 import android.content.Context
 import android.net.Uri
@@ -18,6 +15,7 @@ data class MlResult(
     val objectLabels: List<String>,
     val texts: List<String>
 )
+
 @Singleton
 class MlKitAnalyzer @Inject constructor(
     private val context: Context
@@ -33,12 +31,14 @@ class MlKitAnalyzer @Inject constructor(
     }
 
     private val textRecognizer by lazy {
-        // Chinese and english characters used for hk
+        // Chinese model also covers Latin characters used in HK signage
         TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
     }
 
-    // Runs ObjectDetector + TextRecognizer tgt in parallel and returns raw outputs
-  //Both of ML Kit calls are on-device
+    /**
+     * Runs ObjectDetector + TextRecognizer in parallel and returns raw outputs.
+     * Both ML Kit calls are on-device; nothing leaves the phone.
+     */
     suspend fun analyze(uri: Uri): MlResult {
         val image = InputImage.fromFilePath(context, uri)
         // Parallel execution – halves analysis latency.
