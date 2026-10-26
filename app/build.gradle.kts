@@ -1,9 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
-    // Applied Kotlin plugin for standard Kotlin support in Android
     alias(libs.plugins.kotlin.android)
-    // KSP (Kotlin Symbol Processing) for modern, fast Room code generation
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
 }
 
 android {
