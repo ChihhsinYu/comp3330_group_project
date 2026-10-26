@@ -3,10 +3,10 @@ package com.example.myapplication.ui.report
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.navease.data.model.Obstacle
-import com.example.navease.data.repository.ObstacleRepository
-import com.example.navease.domain.TagSuggestionEngine
-import com.example.navease.ml.MlKitAnalyzer
+import com.example.myapplication.data.model.Obstacle
+import com.example.myapplication.data.repository.ObstacleRepository
+import com.example.myapplication.domain.TagSuggestionEngine
+import com.example.myapplication.ml.MlKitAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

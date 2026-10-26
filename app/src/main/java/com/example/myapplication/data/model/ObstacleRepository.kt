@@ -1,7 +1,8 @@
-package com.example.myapplication.data.repository
+package com.example.myapplication.data.model
 
-import com.example.navease.data.model.Obstacle
+import com.example.myapplication.data.model.ObstacleRepository
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +31,7 @@ class ObstacleRepository @Inject constructor(
                 return doc.id
             } catch (e: Exception) {
                 lastError = e
-                kotlinx.coroutines.delay(500L * (attempt + 1))
+                delay(500L * (attempt + 1))
             }
         }
         throw lastError ?: IllegalStateException("Upload failed after retries")
