@@ -11,12 +11,12 @@ android {
     namespace = "com.example.myapplication"
     
     // Configured stable Android SDK 34 for maximum library compatibility
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.myapplication"
         minSdk = 26 // Android 8.0 required for Foreground Services notification channels
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
