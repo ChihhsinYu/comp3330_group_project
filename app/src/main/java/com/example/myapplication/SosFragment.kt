@@ -12,15 +12,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.voice.SosScreen
 import com.example.myapplication.voice.SosViewModel
 import com.example.myapplication.voice.SosViewModelFactory
 
 class SosFragment : Fragment() {
 
-    private val viewModel: SosViewModel by viewModels {
-        SosViewModelFactory(requireContext())
+    // androidx.fragment:fragment-ktx (the `by viewModels {}` delegate) isn't declared as a
+    // dependency in this project yet, so this uses ViewModelProvider directly instead —
+    // same result, no new dependency needed.
+    private val viewModel: SosViewModel by lazy {
+        ViewModelProvider(this, SosViewModelFactory(requireContext()))[SosViewModel::class.java]
     }
 
     // Must be registered before onCreate() runs, hence as a field initializer.
