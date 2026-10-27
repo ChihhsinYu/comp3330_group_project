@@ -19,6 +19,7 @@ sealed class SosStatus {
 
 data class SosUiState(
     val contact: String = "",
+    val alertMode: AlertMode = AlertMode.BOTH,
     val status: SosStatus = SosStatus.Idle
 )
 
@@ -30,15 +31,23 @@ data class SosUiState(
  */
 class SosViewModel(
     private val contactStore: EmergencyContactStore,
-    private val locationTracker: LocationTracker
+    private val locationTracker: LocationTracker,
+    private val alertModeSettings: AlertModeSettings
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SosUiState(contact = contactStore.getContact()))
+    private val _uiState = MutableStateFlow(
+        SosUiState(contact = contactStore.getContact(), alertMode = alertModeSettings.getMode())
+    )
     val uiState: StateFlow<SosUiState> = _uiState.asStateFlow()
 
     fun onContactChanged(phoneNumber: String) {
         contactStore.setContact(phoneNumber)
         _uiState.update { it.copy(contact = phoneNumber) }
+    }
+
+    fun onAlertModeSelected(mode: AlertMode) {
+        alertModeSettings.setMode(mode)
+        _uiState.update { it.copy(alertMode = mode) }
     }
 
     fun sendSos(context: Context) {
@@ -67,6 +76,10 @@ class SosViewModelFactory(private val context: Context) : ViewModelProvider.Fact
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         val appContext = context.applicationContext
         @Suppress("UNCHECKED_CAST")
-        return SosViewModel(EmergencyContactStore(appContext), LocationTracker(appContext)) as T
+        return SosViewModel(
+            EmergencyContactStore(appContext),
+            LocationTracker(appContext),
+            AlertModeSettings(appContext)
+        ) as T
     }
 }

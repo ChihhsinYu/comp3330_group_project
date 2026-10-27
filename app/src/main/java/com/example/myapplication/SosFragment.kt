@@ -41,6 +41,7 @@ class SosFragment : Fragment() {
                 SosScreen(
                     uiState = uiState,
                     onContactChanged = { viewModel.onContactChanged(it) },
+                    onAlertModeSelected = { viewModel.onAlertModeSelected(it) },
                     onSosClick = { requestLocationThenSend() }
                 )
             }

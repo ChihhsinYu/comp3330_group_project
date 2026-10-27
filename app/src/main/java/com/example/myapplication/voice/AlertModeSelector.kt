@@ -13,11 +13,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/**
- * Reusable 3-way picker for [AlertMode]. Not wired into a screen yet — there's no
- * Settings slot in the bottom nav currently (only Map / Obstacle / SOS), so needs a
- * decision on where this lives: a section on the SOS screen, or a new nav tab.
- */
+/** 3-way picker for [AlertMode], used at the top of [SosScreen]. */
 @Composable
 fun AlertModeSelector(
     selected: AlertMode,

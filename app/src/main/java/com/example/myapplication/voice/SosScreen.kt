@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 fun SosScreen(
     uiState: SosUiState,
     onContactChanged: (String) -> Unit,
+    onAlertModeSelected: (AlertMode) -> Unit,
     onSosClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -39,8 +40,17 @@ fun SosScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         Text(
-            text = "Emergency SOS",
+            text = "Alerts & SOS",
             style = MaterialTheme.typography.headlineSmall
+        )
+
+        Text(
+            text = "Alert mode",
+            style = MaterialTheme.typography.titleMedium
+        )
+        AlertModeSelector(
+            selected = uiState.alertMode,
+            onModeSelected = onAlertModeSelected
         )
 
         OutlinedTextField(
