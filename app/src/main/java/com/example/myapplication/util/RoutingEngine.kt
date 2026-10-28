@@ -3,6 +3,7 @@ package com.example.myapplication.util
 import com.example.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.PolyUtil
+import com.google.maps.android.SphericalUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -35,6 +36,64 @@ class RoutingEngine {
             }
         }
         safeRoute
+    }
+
+    /**
+     * Generates turn-by-turn step instructions for Navya's walking guidance module.
+     */
+    suspend fun generateTurnByTurnSteps(
+        routePoints: List<LatLng>
+    ): List<RouteStep> = withContext(Dispatchers.Default) {
+        if (routePoints.size < 2) return@withContext emptyList()
+
+        val steps = mutableListOf<RouteStep>()
+
+        // 1. Initial departure step
+        steps.add(
+            RouteStep(
+                instruction = "Head towards destination",
+                location = routePoints.first(),
+                distanceMeters = SphericalUtil.computeDistanceBetween(routePoints[0], routePoints[1])
+            )
+        )
+
+        // 2. Evaluate headings to calculate turn instructions along the route
+        for (i in 1 until routePoints.size - 1) {
+            val prev = routePoints[i - 1]
+            val current = routePoints[i]
+            val next = routePoints[i + 1]
+
+            val heading1 = SphericalUtil.computeHeading(prev, current)
+            val heading2 = SphericalUtil.computeHeading(current, next)
+            val turnAngle = (heading2 - heading1 + 360) % 360
+
+            val turnText = when {
+                turnAngle in 20.0..150.0 -> "Turn right"
+                turnAngle in 210.0..340.0 -> "Turn left"
+                else -> "Continue straight"
+            }
+
+            val distance = SphericalUtil.computeDistanceBetween(current, next)
+
+            steps.add(
+                RouteStep(
+                    instruction = "$turnText and proceed for ${distance.toInt()} meters",
+                    location = current,
+                    distanceMeters = distance
+                )
+            )
+        }
+
+        // 3. Final arrival step
+        steps.add(
+            RouteStep(
+                instruction = "You have arrived at your step-free destination",
+                location = routePoints.last(),
+                distanceMeters = 0.0
+            )
+        )
+
+        steps
     }
 
     /**
