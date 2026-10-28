@@ -4,11 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.ObstacleDao
 import com.example.data.local.ObstacleEntity
+import com.example.myapplication.util.RouteStep
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,16 +24,19 @@ class MapViewModel(
     val obstacles: StateFlow<List<ObstacleEntity>> = obstacleDao.getAllObstacles()
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubsubscribed(5000),
+            started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
     private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
     val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
 
+    // Turn-by-turn navigation steps for walking guidance
+    private val _routeSteps = MutableStateFlow<List<RouteStep>>(emptyList())
+    val routeSteps: StateFlow<List<RouteStep>> = _routeSteps.asStateFlow()
+
     /**
      * Records an obstacle pin directly into the Room database.
-     * Room automatically triggers `obstacles` StateFlow to emit updated pins.
      */
     fun addObstaclePin(latLng: LatLng) {
         viewModelScope.launch {
@@ -52,7 +56,7 @@ class MapViewModel(
     }
 
     /**
-     * Executes the step-free routing algorithm to filter raw routes around obstacles.
+     * Executes the step-free routing algorithm and generates turn-by-turn instructions.
      */
     fun recalculateRoute(origin: LatLng, destination: LatLng, rawPoints: List<LatLng>) {
         viewModelScope.launch {
@@ -63,6 +67,10 @@ class MapViewModel(
                 obstacles = obstacles.value
             )
             _routePoints.value = safeRoute
+
+            // Generate turn-by-turn steps for Navya's walking guidance module
+            val steps = routingEngine.generateTurnByTurnSteps(safeRoute)
+            _routeSteps.value = steps
         }
     }
 }
