@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
+
+
 }
 
 android {
@@ -67,9 +69,12 @@ android {
 }
 
 dependencies {
-    // -------------------------------------------------------------------------
+    // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
+    implementation("com.google.firebase:firebase-analytics")
+
     // Core Android & Jetpack Compose UI
-    // -------------------------------------------------------------------------
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.ktx)
@@ -80,22 +85,20 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
 
-    // -------------------------------------------------------------------------
     // Local Room Database (Obstacle Storage & Local Caching)
-    // -------------------------------------------------------------------------
+
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx) // Enables Kotlin Coroutines/Flow for DB operations
     ksp(libs.androidx.room.compiler) // Generates DAO concrete implementations via KSP
 
-    // -------------------------------------------------------------------------
+
     // Networking & APIs (Directions API / Route Fetching)
-    // -------------------------------------------------------------------------
+
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
-    // -------------------------------------------------------------------------
     // Google Maps SDK & Location Services
-    // -------------------------------------------------------------------------
+
     // Jetpack Compose wrapper for Google Maps rendering (Target: Map FPS >= 55)
     implementation("com.google.maps.android:maps-compose:4.3.3")
     
@@ -130,10 +133,8 @@ dependencies {
     implementation("com.google.dagger:hilt-android:2.51.1")
     ksp("com.google.dagger:hilt-android-compiler:2.51.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-
-    // -------------------------------------------------------------------------
     // Testing Frameworks (Target: Route Accuracy & Performance Verification)
-    // -------------------------------------------------------------------------
+
     testImplementation(libs.junit)
     testImplementation("org.robolectric:robolectric:4.11.1") // Fast JVM unit testing without emulator
     androidTestImplementation(libs.androidx.junit)
