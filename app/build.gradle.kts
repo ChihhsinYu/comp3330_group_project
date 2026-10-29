@@ -59,6 +59,9 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     // Includes resources in local JVM unit tests for Robolectric execution
@@ -115,9 +118,9 @@ dependencies {
     implementation("com.google.maps.android:android-maps-utils:3.8.0")
 
     // CameraX
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
 
     // ML Kit
     implementation("com.google.mlkit:text-recognition:16.0.1")
