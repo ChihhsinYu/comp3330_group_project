@@ -7,6 +7,7 @@ import com.google.mlkit.vision.objects.ObjectDetection
 import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,7 +19,7 @@ data class MlResult(
 
 @Singleton
 class MlKitAnalyzer @Inject constructor(
-    private val context: Context
+    @ApplicationContext private val context: Context
 ) {
     private val objectDetector by lazy {
         ObjectDetection.getClient(

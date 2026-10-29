@@ -2,11 +2,12 @@ package com.example.myapplication.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.local.ObstacleDao
-import com.example.data.local.ObstacleEntity
+import com.example.myapplication.data.local.ObstacleDao
+import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.util.RouteStep
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
+import javax.inject.Inject
 
-class MapViewModel(
+@HiltViewModel
+class MapViewModel @Inject constructor(
     private val obstacleDao: ObstacleDao,
     private val routingEngine: RoutingEngine
 ) : ViewModel() {

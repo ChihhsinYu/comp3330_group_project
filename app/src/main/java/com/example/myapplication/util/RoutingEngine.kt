@@ -1,8 +1,7 @@
 package com.example.myapplication.util
 
-import com.example.data.local.ObstacleEntity
+import com.example.myapplication.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.PolyUtil
 import com.google.maps.android.SphericalUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,7 +26,7 @@ class RoutingEngine {
         for (point in rawRoutePoints) {
             val intersectsObstacle = obstacles.any { obstacle ->
                 val obstacleLatLng = LatLng(obstacle.latitude, obstacle.longitude)
-                PolyUtil.computeDistanceBetween(point, obstacleLatLng) < OBSTACLE_AVOIDANCE_RADIUS_METERS
+                SphericalUtil.computeDistanceBetween(point, obstacleLatLng) < OBSTACLE_AVOIDANCE_RADIUS_METERS
             }
 
             // Only append coordinates clear of obstacle radius
@@ -107,14 +106,14 @@ class RoutingEngine {
     ): Boolean {
         // 1. Check if user deviated off route (> 20 meters)
         val isOffRoute = activeRoute.none { point ->
-            PolyUtil.computeDistanceBetween(currentLocation, point) < 20.0
+            SphericalUtil.computeDistanceBetween(currentLocation, point) < 20.0
         }
 
         // 2. Check if a new obstacle pin appeared directly along current path
         val obstacleAhead = nearbyObstacles.any { obstacle ->
             val obstacleLatLng = LatLng(obstacle.latitude, obstacle.longitude)
             activeRoute.any { routePoint ->
-                PolyUtil.computeDistanceBetween(routePoint, obstacleLatLng) < OBSTACLE_AVOIDANCE_RADIUS_METERS
+                SphericalUtil.computeDistanceBetween(routePoint, obstacleLatLng) < OBSTACLE_AVOIDANCE_RADIUS_METERS
             }
         }
 

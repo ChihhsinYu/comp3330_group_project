@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.model.Obstacle
-import com.example.myapplication.data.model.ObstacleRepository
+import com.example.myapplication.data.repository.ObstacleRepository
 import com.example.myapplication.domain.TagSuggestionEngine
 import com.example.myapplication.ml.MlKitAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
