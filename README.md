@@ -1,7 +1,6 @@
 # COMP3330_Group_Project
-## NavEase
 
-Hi, quick reference from Tvesha;
+Hi, quick reference from Tvesha; (please add/edit as per your parts before submission)
 
 # NavEase — Technical Reference
 
