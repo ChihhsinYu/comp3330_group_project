@@ -46,8 +46,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
-            // Optional: Handle SOS action or load an SOS fragment if available
-            // loadFragment(SosFragment())
+            loadFragment(SosFragment())
         }
     }
 
