@@ -3,8 +3,8 @@ package com.example.myapplication.ui.checkin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.model.CheckIn
-import com.example.myapplication.data.model.CheckInRepository
-import com.example.myapplication.data.model.CheckInSummary
+import com.example.myapplication.data.repository.CheckInRepository
+import com.example.myapplication.data.repository.CheckInSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

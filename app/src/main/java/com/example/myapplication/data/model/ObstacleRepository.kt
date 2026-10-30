@@ -1,6 +1,6 @@
-package com.example.myapplication.data.model
+package com.example.myapplication.data.repository
 
-import com.example.myapplication.data.model.ObstacleRepository
+import com.example.myapplication.data.model.Obstacle
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
@@ -37,10 +37,3 @@ class ObstacleRepository @Inject constructor(
         throw lastError ?: IllegalStateException("Upload failed after retries")
     }
 }
-data class CheckInSummary(
-    val count: Int = 0,
-    val entranceOk: Boolean = false,
-    val bathroomOk: Boolean = false,
-    val liftOk: Boolean = false,
-    val latestTimestamp: Long = 0L
-)

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "86628177128",
+    "project_id": "navease-4b566",
+    "storage_bucket": "navease-4b566.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:86628177128:android:a949348e423b1a1293e55d",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcFAzuiBrBAIVCMoN4P8j5Ckut4AswEsM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
+
+
 }
 
 android {
@@ -45,6 +47,7 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        freeCompilerArgs += listOf("-Xskip-metadata-version-check")
     }
 
     // Enabled Jetpack Compose for map overlays and accessible UI development
@@ -55,6 +58,9 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 
@@ -67,11 +73,16 @@ android {
 }
 
 dependencies {
-    // -------------------------------------------------------------------------
+    // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-firestore")
+
     // Core Android & Jetpack Compose UI
-    // -------------------------------------------------------------------------
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    implementation(libs.material)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -80,22 +91,20 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
 
-    // -------------------------------------------------------------------------
     // Local Room Database (Obstacle Storage & Local Caching)
-    // -------------------------------------------------------------------------
+
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx) // Enables Kotlin Coroutines/Flow for DB operations
     ksp(libs.androidx.room.compiler) // Generates DAO concrete implementations via KSP
 
-    // -------------------------------------------------------------------------
+
     // Networking & APIs (Directions API / Route Fetching)
-    // -------------------------------------------------------------------------
+
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
-    // -------------------------------------------------------------------------
     // Google Maps SDK & Location Services
-    // -------------------------------------------------------------------------
+
     // Jetpack Compose wrapper for Google Maps rendering (Target: Map FPS >= 55)
     implementation("com.google.maps.android:maps-compose:4.3.3")
     
@@ -109,18 +118,15 @@ dependencies {
     implementation("com.google.maps.android:android-maps-utils:3.8.0")
 
     // CameraX
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
 
     // ML Kit
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     implementation("com.google.mlkit:object-detection:17.0.2")
 
-    // Firestore
-    implementation(platform("com.google.firebase:firebase-bom:33.4.0"))
-    implementation("com.google.firebase:firebase-firestore-ktx")
 
     // Coroutines + Play Services bridge
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
@@ -130,10 +136,8 @@ dependencies {
     implementation("com.google.dagger:hilt-android:2.51.1")
     ksp("com.google.dagger:hilt-android-compiler:2.51.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-
-    // -------------------------------------------------------------------------
     // Testing Frameworks (Target: Route Accuracy & Performance Verification)
-    // -------------------------------------------------------------------------
+
     testImplementation(libs.junit)
     testImplementation("org.robolectric:robolectric:4.11.1") // Fast JVM unit testing without emulator
     androidTestImplementation(libs.androidx.junit)
