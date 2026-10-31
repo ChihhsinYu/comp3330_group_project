@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.voice.SosScreen
+import com.example.myapplication.voice.SosTheme
 import com.example.myapplication.voice.SosViewModel
 import com.example.myapplication.voice.SosViewModelFactory
 
@@ -41,12 +42,14 @@ class SosFragment : Fragment() {
             setContent {
                 val uiState by viewModel.uiState.collectAsState()
 
-                SosScreen(
-                    uiState = uiState,
-                    onContactChanged = { viewModel.onContactChanged(it) },
-                    onAlertModeSelected = { viewModel.onAlertModeSelected(it) },
-                    onSosClick = { requestLocationThenSend() }
-                )
+                SosTheme {
+                    SosScreen(
+                        uiState = uiState,
+                        onContactChanged = { viewModel.onContactChanged(it) },
+                        onAlertModeSelected = { viewModel.onAlertModeSelected(it) },
+                        onSosClick = { requestLocationThenSend() }
+                    )
+                }
             }
         }
     }
