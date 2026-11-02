@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Authenticated users can read all obstacle reports
+    // Only the reporter can edit/delete their own report
+    match /obstacles/{obstacleId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.reporterId;
+    }
+
+    // Authenticated users can read and post indoor venue check-ins
+    match /checkIns/{checkInId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+  }
+}
