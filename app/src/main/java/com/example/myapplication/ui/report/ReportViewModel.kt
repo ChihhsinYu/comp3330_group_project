@@ -1,16 +1,23 @@
 package com.example.myapplication.ui.report
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.local.ObstacleDao
+import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
+import com.example.myapplication.data.sync.UploadObstaclesWorker
 import com.example.myapplication.domain.TagSuggestionEngine
+import com.example.myapplication.domain.UserScoutManager
 import com.example.myapplication.ml.MlKitAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 data class ReportUiState(
@@ -21,16 +28,27 @@ data class ReportUiState(
     val isAnalyzing: Boolean = false,
     val isSubmitting: Boolean = false,
     val submitted: Boolean = false,
+    val scoutPoints: Int = 0,
+    val scoutBadgeTitle: String = "",
     val error: String? = null
 )
 
 @HiltViewModel
 class ReportViewModel @Inject constructor(
     private val obstacleRepo: ObstacleRepository,
-    private val mlKitAnalyzer: MlKitAnalyzer
+    private val obstacleDao: ObstacleDao,
+    private val mlKitAnalyzer: MlKitAnalyzer,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ReportUiState())
+    private val scoutManager = UserScoutManager(context)
+
+    private val _state = MutableStateFlow(
+        ReportUiState(
+            scoutPoints = scoutManager.getPoints(),
+            scoutBadgeTitle = scoutManager.getBadge().title
+        )
+    )
     val state: StateFlow<ReportUiState> = _state
 
     fun onPhotoSelected(uri: Uri) {
@@ -73,24 +91,48 @@ class ReportViewModel @Inject constructor(
         }
         _state.value = s.copy(isSubmitting = true, error = null)
         viewModelScope.launch {
+            val id = UUID.randomUUID().toString()
+            val entity = ObstacleEntity(
+                id = id,
+                type = s.selectedTags.firstOrNull() ?: "other",
+                description = "Severity: ${s.severity}",
+                latitude = lat,
+                longitude = lon,
+                floor = 0,
+                imageUrl = s.photoUri.toString(),
+                timestamp = System.currentTimeMillis(),
+                isUploaded = false
+            )
+
+            // 1. Immediately persist locally to Room DB
+            obstacleDao.insertObstacle(entity)
+
+            // 2. Try online upload
             try {
                 val obstacle = Obstacle(
+                    id = id,
                     latitude = lat,
                     longitude = lon,
-                    type = s.selectedTags.firstOrNull() ?: "other",
+                    type = entity.type,
                     tags = s.selectedTags,
                     photoUrl = s.photoUri.toString(),
                     severity = s.severity,
                     reporterId = reporterId
                 )
                 obstacleRepo.reportObstacle(obstacle)
-                _state.value = _state.value.copy(isSubmitting = false, submitted = true)
+                obstacleDao.updateUploadStatus(id, true)
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isSubmitting = false,
-                    error = "Submit failed: ${e.message}"
-                )
+                // If offline or upload fails, enqueue WorkManager for background retry
+                UploadObstaclesWorker.enqueue(context)
             }
+
+            val newPoints = scoutManager.addPoints(20)
+            _state.value = _state.value.copy(
+                isSubmitting = false,
+                submitted = true,
+                scoutPoints = newPoints,
+                scoutBadgeTitle = scoutManager.getBadge().title
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.example.myapplication.ui.checkin
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.model.CheckIn
 import com.example.myapplication.data.repository.CheckInRepository
 import com.example.myapplication.data.repository.CheckInSummary
+import com.example.myapplication.domain.UserScoutManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -19,15 +22,25 @@ data class CheckInUiState(
     val isSubmitting: Boolean = false,
     val submitted: Boolean = false,
     val summary: CheckInSummary? = null,
+    val scoutPoints: Int = 0,
+    val scoutBadgeTitle: String = "",
     val error: String? = null
 )
 
 @HiltViewModel
 class CheckInViewModel @Inject constructor(
-    private val repo: CheckInRepository
+    private val repo: CheckInRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CheckInUiState())
+    private val scoutManager = UserScoutManager(context)
+
+    private val _state = MutableStateFlow(
+        CheckInUiState(
+            scoutPoints = scoutManager.getPoints(),
+            scoutBadgeTitle = scoutManager.getBadge().title
+        )
+    )
     val state: StateFlow<CheckInUiState> = _state
 
     fun toggleEntrance() {
@@ -69,7 +82,13 @@ class CheckInViewModel @Inject constructor(
                         userId = userId
                     )
                 )
-                _state.value = _state.value.copy(isSubmitting = false, submitted = true)
+                val newPoints = scoutManager.addPoints(10)
+                _state.value = _state.value.copy(
+                    isSubmitting = false,
+                    submitted = true,
+                    scoutPoints = newPoints,
+                    scoutBadgeTitle = scoutManager.getBadge().title
+                )
                 loadSummary(placeName)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(

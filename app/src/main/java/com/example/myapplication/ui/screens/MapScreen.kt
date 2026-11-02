@@ -71,12 +71,14 @@ fun MapScreen(
         ) {
             // Render all obstacle pins currently in the database
             obstacles.forEach { obstacle ->
+                val markerState = remember(obstacle.id, obstacle.latitude, obstacle.longitude) {
+                    MarkerState(position = LatLng(obstacle.latitude, obstacle.longitude))
+                }
                 Marker(
-                    state = MarkerState(
-                        position = LatLng(obstacle.latitude, obstacle.longitude)
-                    ),
+                    state = markerState,
                     title = obstacle.type,
                     snippet = obstacle.description ?: "Floor: ${obstacle.floor}",
+                    draggable = true,
                     icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)
                 )
             }

@@ -12,6 +12,9 @@ interface ObstacleDao {
     @Query("SELECT * FROM obstacles")
     fun getAllObstacles(): Flow<List<ObstacleEntity>>
 
+    @Query("SELECT * FROM obstacles WHERE isUploaded = 0")
+    suspend fun getPendingUploads(): List<ObstacleEntity>
+
     @Query("SELECT * FROM obstacles WHERE floor = :floor")
     fun getObstaclesByFloor(floor: Int): Flow<List<ObstacleEntity>>
 
