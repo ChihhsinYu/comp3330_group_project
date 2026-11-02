@@ -1,9 +1,14 @@
 package com.example.myapplication
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -17,18 +22,37 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // 1. Handle top inset for the title bar (avoid status bar overlapping)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.top_title_bar)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, v.paddingBottom)
-            insets
+        // Request runtime permissions for location and camera
+        val permissions = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.CAMERA
+        )
+        val missingPermissions = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missingPermissions.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
         }
 
-        // 2. Handle bottom inset for the bottom navigation bar (avoid gesture bar overlapping)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.accessibility_bottom_bar)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
-            insets
+        // 1. Handle top inset for the title bar
+        val topTitleBar = findViewById<View>(R.id.top_title_bar)
+        if (topTitleBar != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, v.paddingBottom)
+                insets
+            }
+        }
+
+        // 2. Handle bottom inset for the bottom navigation bar
+        val bottomBar = findViewById<View>(R.id.accessibility_bottom_bar)
+        if (bottomBar != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { v, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
+                insets
+            }
         }
 
         // Load default fragment (Map) on initial launch
@@ -46,7 +70,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
-            loadFragment(SosFragment())
+            // Optional: Handle SOS action or load an SOS fragment if available
         }
     }
 
