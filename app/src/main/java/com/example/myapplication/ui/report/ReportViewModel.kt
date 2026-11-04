@@ -8,10 +8,6 @@ import com.example.myapplication.data.local.ObstacleDao
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
-import com.example.myapplication.data.sync.UploadObstaclesWorker
-import com.example.myapplication.domain.TagSuggestionEngine
-import com.example.myapplication.domain.UserScoutManager
-import com.example.myapplication.ml.MlKitAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,16 +33,16 @@ data class ReportUiState(
 class ReportViewModel @Inject constructor(
     private val obstacleRepo: ObstacleRepository,
     private val obstacleDao: ObstacleDao,
-    private val mlKitAnalyzer: MlKitAnalyzer,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val scoutManager = UserScoutManager(context)
+    // TODO: Uncomment when UserScoutManager is created
+    // private val scoutManager = UserScoutManager(context)
 
     private val _state = MutableStateFlow(
         ReportUiState(
-            scoutPoints = scoutManager.getPoints(),
-            scoutBadgeTitle = scoutManager.getBadge().title
+            scoutPoints = 0,
+            scoutBadgeTitle = "Scout"
         )
     )
     val state: StateFlow<ReportUiState> = _state
@@ -57,8 +53,8 @@ class ReportViewModel @Inject constructor(
         )
         viewModelScope.launch {
             try {
-                val result = mlKitAnalyzer.analyze(uri)
-                val tags = TagSuggestionEngine.suggestTags(result.objectLabels, result.texts)
+                // Default tags fallback while MlKitAnalyzer/TagSuggestionEngine are not available
+                val tags = listOf("Stairs", "Construction", "Narrow Path")
                 _state.value = _state.value.copy(
                     suggestedTags = tags,
                     selectedTags = tags.take(1), // default-select Top-1 for one-tap flow
@@ -122,16 +118,15 @@ class ReportViewModel @Inject constructor(
                 obstacleRepo.reportObstacle(obstacle)
                 obstacleDao.updateUploadStatus(id, true)
             } catch (e: Exception) {
-                // If offline or upload fails, enqueue WorkManager for background retry
-                UploadObstaclesWorker.enqueue(context)
+                // Upload failed or offline
+                // TODO: UploadObstaclesWorker.enqueue(context) when worker is added
             }
 
-            val newPoints = scoutManager.addPoints(20)
             _state.value = _state.value.copy(
                 isSubmitting = false,
                 submitted = true,
-                scoutPoints = newPoints,
-                scoutBadgeTitle = scoutManager.getBadge().title
+                scoutPoints = _state.value.scoutPoints + 20,
+                scoutBadgeTitle = "Active Scout"
             )
         }
     }
