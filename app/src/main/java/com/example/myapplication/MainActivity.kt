@@ -13,7 +13,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import com.example.myapplication.geofence.PoiGeofenceManager
+import com.example.myapplication.ui.screens.HomeFragment
+import com.example.myapplication.ui.screens.MapNavigationFragment
+import com.example.myapplication.ui.screens.ObstacleReportFragment
+import com.example.myapplication.ui.screens.SosFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,8 +43,7 @@ class MainActivity : AppCompatActivity() {
         if (missingPermissions.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
         } else {
-            // Register indoor POI geofences
-            PoiGeofenceManager(this).registerPois()
+            // TODO: PoiGeofenceManager(this).registerPois() when file is created
         }
 
         // 1. Handle top inset for the title bar
@@ -69,9 +71,10 @@ class MainActivity : AppCompatActivity() {
             val navigateTo = intent?.getStringExtra("EXTRA_NAVIGATE_TO")
             val poiName = intent?.getStringExtra("EXTRA_POI_NAME") ?: "Central MTR Station"
             if (navigateTo == "CHECK_IN") {
-                loadFragment(CheckInFragment.newInstance(poiName))
+                // TODO: Load CheckInFragment.newInstance(poiName) when file is created
+                loadFragment(HomeFragment())
             } else {
-                // 修改處：App 打開時預設進入 HomeFragment (Welcome page)
+                // Default entry screen: HomeFragment (Welcome page)
                 loadFragment(HomeFragment())
             }
         }
@@ -89,7 +92,7 @@ class MainActivity : AppCompatActivity() {
             loadFragment(SosFragment())
         }
 
-        // 頂部 Setting 按鈕點擊事件
+        // Top Settings Button Click Listener
         findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
             // TODO: setting listener
         }
@@ -101,15 +104,4 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            PoiGeofenceManager(this).registerPois()
-        }
-    }
-
-    // Helper method to replace fragments inside fragment_container
-    private fun loadFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
-            .commit()
-    }
-}
+        if (requestCode == 101 && grantResults.isNotEmpty
