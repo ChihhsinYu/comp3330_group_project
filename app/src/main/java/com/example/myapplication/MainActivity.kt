@@ -1,101 +1,101 @@
-package com.example.myapplication
+package com.example.myapplication.ui.checkin
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.fragment.app.Fragment
-import dagger.hilt.android.AndroidEntryPoint
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.model.CheckIn
+import com.example.myapplication.data.repository.CheckInRepository
+import com.example.myapplication.data.repository.CheckInSummary
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-@AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+data class CheckInUiState(
+    val entranceOk: Boolean = false,
+    val bathroomOk: Boolean = false,
+    val liftOk: Boolean = false,
+    val notes: String = "",
+    val isSubmitting: Boolean = false,
+    val submitted: Boolean = false,
+    val summary: CheckInSummary? = null,
+    val scoutPoints: Int = 0,
+    val scoutBadgeTitle: String = "",
+    val error: String? = null
+)
 
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
+@HiltViewModel
+class CheckInViewModel @Inject constructor(
+    private val repo: CheckInRepository,
+    @ApplicationContext private val context: Context
+) : ViewModel() {
 
-        // Request runtime permissions for location, camera, and notifications
-        val permissions = mutableListOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.CAMERA
+    // TODO: Uncomment when UserScoutManager.kt is created in domain package
+    // private val scoutManager = UserScoutManager(context)
+
+    private val _state = MutableStateFlow(
+        CheckInUiState(
+            scoutPoints = 0,
+            scoutBadgeTitle = "Scout"
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
+    )
+    val state: StateFlow<CheckInUiState> = _state
 
-        val missingPermissions = permissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (missingPermissions.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
-        }
+    fun toggleEntrance() {
+        _state.value = _state.value.copy(entranceOk = !_state.value.entranceOk)
+    }
 
-        // 1. Handle top inset for the title bar
-        val topTitleBar = findViewById<View>(R.id.top_title_bar)
-        if (topTitleBar != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, v.paddingBottom)
-                insets
-            }
-        }
+    fun toggleBathroom() {
+        _state.value = _state.value.copy(bathroomOk = !_state.value.bathroomOk)
+    }
 
-        // 2. Handle bottom inset for the bottom navigation bar
-        val bottomBar = findViewById<View>(R.id.accessibility_bottom_bar)
-        if (bottomBar != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
-                insets
-            }
-        }
+    fun toggleLift() {
+        _state.value = _state.value.copy(liftOk = !_state.value.liftOk)
+    }
 
-        // Load default fragment or handle notification check-in navigation
-        if (savedInstanceState == null) {
-            loadFragment(HomeFragment())
-        }
+    fun setNotes(s: String) {
+        _state.value = _state.value.copy(notes = s)
+    }
 
-        // Navigation tab listeners matching activity_main.xml button IDs
-        findViewById<Button>(R.id.btn_nav_map)?.setOnClickListener {
-            loadFragment(MapNavigationFragment())
-        }
-
-        findViewById<Button>(R.id.btn_nav_obstacle)?.setOnClickListener {
-            loadFragment(ObstacleReportFragment())
-        }
-
-        findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
-            loadFragment(SosFragment())
-        }
-
-        // Top Settings Button Click Listener
-        findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
-            // TODO: setting listener
+    fun loadSummary(placeName: String) {
+        viewModelScope.launch {
+            runCatching { repo.getSummary(placeName) }
+                .onSuccess { _state.value = _state.value.copy(summary = it) }
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
-
-    // Helper method to replace fragments inside fragment_container
-    private fun loadFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
-            .commit()
+    fun submit(placeName: String, lat: Double, lon: Double, userId: String) {
+        _state.value = _state.value.copy(isSubmitting = true, error = null)
+        viewModelScope.launch {
+            try {
+                repo.submitCheckIn(
+                    CheckIn(
+                        placeName = placeName,
+                        latitude = lat,
+                        longitude = lon,
+                        accessibleEntrance = _state.value.entranceOk,
+                        accessibleBathroom = _state.value.bathroomOk,
+                        liftAvailable = _state.value.liftOk,
+                        notes = _state.value.notes,
+                        userId = userId
+                    )
+                )
+                // TODO: Update points using scoutManager once file is added
+                _state.value = _state.value.copy(
+                    isSubmitting = false,
+                    submitted = true,
+                    scoutPoints = _state.value.scoutPoints + 10,
+                    scoutBadgeTitle = "Active Scout"
+                )
+                loadSummary(placeName)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isSubmitting = false,
+                    error = "Submit failed: ${e.message}"
+                )
+            }
+        }
     }
 }
