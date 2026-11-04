@@ -157,4 +157,25 @@ fun LanguageToggleHeader(
                 containerColor = if (currentLanguage == "zh") Color(0xFF0066CC) else Color.LightGray
             )
         ) {
-            Text("廣東話",
+            Text("廣東話", fontSize = 16.sp, color = Color.White)
+        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // English Toggle Button
+        Button(
+            onClick = {
+                if (currentLanguage != "en") {
+                    currentLanguage = "en"
+                    LocaleHelper.setLocale(context, "en")
+                    activity?.recreate()
+                }
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (currentLanguage == "en") Color(0xFF0066CC) else Color.LightGray
+            )
+        ) {
+            Text("English", fontSize = 16.sp, color = Color.White)
+        }
+    }
+}
