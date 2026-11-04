@@ -1,101 +1,130 @@
-package com.example.myapplication.ui.checkin
+package com.example.myapplication
 
+import android.Manifest
 import android.content.Context
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.example.myapplication.data.model.CheckIn
-import com.example.myapplication.data.repository.CheckInRepository
-import com.example.myapplication.data.repository.CheckInSummary
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import javax.inject.Inject
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import com.example.myapplication.util.LocaleHelper
+import dagger.hilt.android.AndroidEntryPoint
 
-data class CheckInUiState(
-    val entranceOk: Boolean = false,
-    val bathroomOk: Boolean = false,
-    val liftOk: Boolean = false,
-    val notes: String = "",
-    val isSubmitting: Boolean = false,
-    val submitted: Boolean = false,
-    val summary: CheckInSummary? = null,
-    val scoutPoints: Int = 0,
-    val scoutBadgeTitle: String = "",
-    val error: String? = null
-)
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity() {
 
-@HiltViewModel
-class CheckInViewModel @Inject constructor(
-    private val repo: CheckInRepository,
-    @ApplicationContext private val context: Context
-) : ViewModel() {
+    // Ensures the app context uses the chosen language (Cantonese / English)
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.onAttach(newBase))
+    }
 
-    // TODO: Uncomment when UserScoutManager.kt is created in domain package
-    // private val scoutManager = UserScoutManager(context)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-    private val _state = MutableStateFlow(
-        CheckInUiState(
-            scoutPoints = 0,
-            scoutBadgeTitle = "Scout"
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_main)
+
+        // Request runtime permissions for location, camera, and notifications
+        val permissions = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.CAMERA
         )
-    )
-    val state: StateFlow<CheckInUiState> = _state
-
-    fun toggleEntrance() {
-        _state.value = _state.value.copy(entranceOk = !_state.value.entranceOk)
-    }
-
-    fun toggleBathroom() {
-        _state.value = _state.value.copy(bathroomOk = !_state.value.bathroomOk)
-    }
-
-    fun toggleLift() {
-        _state.value = _state.value.copy(liftOk = !_state.value.liftOk)
-    }
-
-    fun setNotes(s: String) {
-        _state.value = _state.value.copy(notes = s)
-    }
-
-    fun loadSummary(placeName: String) {
-        viewModelScope.launch {
-            runCatching { repo.getSummary(placeName) }
-                .onSuccess { _state.value = _state.value.copy(summary = it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         }
-    }
 
-    fun submit(placeName: String, lat: Double, lon: Double, userId: String) {
-        _state.value = _state.value.copy(isSubmitting = true, error = null)
-        viewModelScope.launch {
-            try {
-                repo.submitCheckIn(
-                    CheckIn(
-                        placeName = placeName,
-                        latitude = lat,
-                        longitude = lon,
-                        accessibleEntrance = _state.value.entranceOk,
-                        accessibleBathroom = _state.value.bathroomOk,
-                        liftAvailable = _state.value.liftOk,
-                        notes = _state.value.notes,
-                        userId = userId
-                    )
-                )
-                // TODO: Update points using scoutManager once file is added
-                _state.value = _state.value.copy(
-                    isSubmitting = false,
-                    submitted = true,
-                    scoutPoints = _state.value.scoutPoints + 10,
-                    scoutBadgeTitle = "Active Scout"
-                )
-                loadSummary(placeName)
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isSubmitting = false,
-                    error = "Submit failed: ${e.message}"
-                )
+        val missingPermissions = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missingPermissions.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
+        }
+
+        // 1. Handle top inset for the title bar
+        val topTitleBar = findViewById<View>(R.id.top_title_bar)
+        if (topTitleBar != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, v.paddingBottom)
+                insets
             }
         }
+
+        // 2. Handle bottom inset for the bottom navigation bar
+        val bottomBar = findViewById<View>(R.id.accessibility_bottom_bar)
+        if (bottomBar != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { v, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
+                insets
+            }
+        }
+
+        // Load default fragment on fresh start
+        if (savedInstanceState == null) {
+            loadFragment(HomeFragment())
+        }
+
+        // Navigation tab listeners
+        findViewById<Button>(R.id.btn_nav_map)?.setOnClickListener {
+            loadFragment(MapNavigationFragment())
+        }
+
+        findViewById<Button>(R.id.btn_nav_obstacle)?.setOnClickListener {
+            loadFragment(ObstacleReportFragment())
+        }
+
+        findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
+            loadFragment(SosFragment())
+        }
+
+        // Top Settings Button Listener -> Displays language selection dialog
+        findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
+            showLanguageDialog()
+        }
+    }
+
+    // Displays high-contrast language picker for elderly testing
+    private fun showLanguageDialog() {
+        val languages = arrayOf("廣東話 (Cantonese)", "English")
+        val currentLang = LocaleHelper.getLanguage(this)
+        val checkedItem = if (currentLang == "zh") 0 else 1
+
+        AlertDialog.Builder(this)
+            .setTitle(if (currentLang == "zh") "選擇語言 / Language" else "Select Language")
+            .setSingleChoiceItems(languages, checkedItem) { dialog, which ->
+                val selectedLang = if (which == 0) "zh" else "en"
+                if (selectedLang != currentLang) {
+                    LocaleHelper.setLocale(this, selectedLang)
+                    dialog.dismiss()
+                    recreate() // Reload activity with updated language strings
+                }
+            }
+            .setNegativeButton(if (currentLang == "zh") "取消" else "Cancel", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    // Helper method to replace fragments inside fragment_container
+    private fun loadFragment(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment)
+            .commit()
     }
 }
