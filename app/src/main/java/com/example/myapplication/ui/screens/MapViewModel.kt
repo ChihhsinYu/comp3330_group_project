@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.screens
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.local.ObstacleDao
@@ -9,6 +10,7 @@ import com.example.myapplication.util.RouteStep
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val obstacleDao: ObstacleDao,
     private val obstacleRepo: ObstacleRepository,
     private val routingEngine: RoutingEngine
@@ -59,7 +62,7 @@ class MapViewModel @Inject constructor(
                     obstacles = updatedObstacles
                 )
                 _routePoints.value = safeRoute
-                _routeSteps.value = routingEngine.generateTurnByTurnSteps(safeRoute)
+                _routeSteps.value = routingEngine.generateTurnByTurnSteps(context, safeRoute)
             }
         }.launchIn(viewModelScope)
     }
@@ -100,7 +103,7 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Executes the step-free routing algorithm and generates turn-by-turn instructions.
+     * Executes the step-free routing algorithm and generates localized turn-by-turn instructions.
      */
     fun recalculateRoute(origin: LatLng, destination: LatLng, rawPoints: List<LatLng>) {
         activeOrigin = origin
@@ -116,8 +119,8 @@ class MapViewModel @Inject constructor(
             )
             _routePoints.value = safeRoute
 
-            // Generate turn-by-turn steps for walking guidance module
-            val steps = routingEngine.generateTurnByTurnSteps(safeRoute)
+            // Generate localized turn-by-turn steps (Cantonese / English) for walking guidance
+            val steps = routingEngine.generateTurnByTurnSteps(context, safeRoute)
             _routeSteps.value = steps
         }
     }
