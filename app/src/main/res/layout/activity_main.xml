@@ -38,7 +38,6 @@
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.2" />
 
-
             <TextView
                 android:id="@+id/tv_app_title"
                 android:layout_width="wrap_content"
@@ -53,12 +52,11 @@
 
         </FrameLayout>
 
-
         <android.widget.Button
             android:id="@+id/btn_setting"
             android:layout_width="95dp"
             android:layout_height="48dp"
-            android:text="⚙SETTING"
+            android:text="@string/btn_setting"
             android:textColor="#000000"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -72,7 +70,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
     <View
         android:id="@+id/top_bar_border"
         android:layout_width="0dp"
@@ -81,6 +78,7 @@
         app:layout_constraintTop_toBottomOf="@id/top_title_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Fragment Container -->
     <FrameLayout
         android:id="@+id/fragment_container"
@@ -91,7 +89,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_bar_border" />
-
 
     <LinearLayout
         android:id="@+id/accessibility_bottom_bar"
@@ -112,7 +109,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
-            android:text="MAP"
+            android:text="@string/btn_map"
             android:textColor="#000000"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -128,7 +125,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginHorizontal="6dp"
-            android:text="OBSTACLE"
+            android:text="@string/btn_obstacle"
             android:textColor="#000000"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -144,7 +141,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:text="SOS"
+            android:text="@string/btn_sos"
             android:textColor="#000000"
             android:textSize="16sp"
             android:textStyle="bold"
