@@ -13,10 +13,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import com.example.myapplication.ui.screens.HomeFragment
-import com.example.myapplication.ui.screens.MapNavigationFragment
-import com.example.myapplication.ui.screens.ObstacleReportFragment
-import com.example.myapplication.ui.screens.SosFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -42,8 +38,6 @@ class MainActivity : AppCompatActivity() {
         }
         if (missingPermissions.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
-        } else {
-            // TODO: PoiGeofenceManager(this).registerPois() when file is created
         }
 
         // 1. Handle top inset for the title bar
@@ -68,15 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         // Load default fragment or handle notification check-in navigation
         if (savedInstanceState == null) {
-            val navigateTo = intent?.getStringExtra("EXTRA_NAVIGATE_TO")
-            val poiName = intent?.getStringExtra("EXTRA_POI_NAME") ?: "Central MTR Station"
-            if (navigateTo == "CHECK_IN") {
-                // TODO: Load CheckInFragment.newInstance(poiName) when file is created
-                loadFragment(HomeFragment())
-            } else {
-                // Default entry screen: HomeFragment (Welcome page)
-                loadFragment(HomeFragment())
-            }
+            loadFragment(HomeFragment())
         }
 
         // Navigation tab listeners matching activity_main.xml button IDs
@@ -104,9 +90,6 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            // TODO: PoiGeofenceManager(this).registerPois() when file is created
-        }
     }
 
     // Helper method to replace fragments inside fragment_container
