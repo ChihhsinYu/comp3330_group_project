@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.model.CheckIn
 import com.example.myapplication.data.repository.CheckInRepository
 import com.example.myapplication.data.repository.CheckInSummary
-import com.example.myapplication.domain.UserScoutManager
+// import com.example.myapplication.domain.UserScoutManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,12 +33,13 @@ class CheckInViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val scoutManager = UserScoutManager(context)
+    // TODO: Uncomment once UserScoutManager.kt is implemented in domain
+    // private val scoutManager = UserScoutManager(context)
 
     private val _state = MutableStateFlow(
         CheckInUiState(
-            scoutPoints = scoutManager.getPoints(),
-            scoutBadgeTitle = scoutManager.getBadge().title
+            scoutPoints = 0,
+            scoutBadgeTitle = "Scout"
         )
     )
     val state: StateFlow<CheckInUiState> = _state
@@ -82,12 +83,12 @@ class CheckInViewModel @Inject constructor(
                         userId = userId
                     )
                 )
-                val newPoints = scoutManager.addPoints(10)
+                
                 _state.value = _state.value.copy(
                     isSubmitting = false,
                     submitted = true,
-                    scoutPoints = newPoints,
-                    scoutBadgeTitle = scoutManager.getBadge().title
+                    scoutPoints = _state.value.scoutPoints + 10,
+                    scoutBadgeTitle = "Active Scout"
                 )
                 loadSummary(placeName)
             } catch (e: Exception) {
