@@ -1,5 +1,7 @@
 package com.example.myapplication.util
 
+import android.content.Context
+import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.SphericalUtil
@@ -38,9 +40,11 @@ class RoutingEngine {
     }
 
     /**
-     * Generates turn-by-turn step instructions for Navya's walking guidance module.
+     * Generates localized turn-by-turn step instructions using string resources
+     * for Navya's walking guidance module.
      */
     suspend fun generateTurnByTurnSteps(
+        context: Context,
         routePoints: List<LatLng>
     ): List<RouteStep> = withContext(Dispatchers.Default) {
         if (routePoints.size < 2) return@withContext emptyList()
@@ -50,7 +54,7 @@ class RoutingEngine {
         // 1. Initial departure step
         steps.add(
             RouteStep(
-                instruction = "Head towards destination",
+                instruction = context.getString(R.string.nav_head_towards),
                 location = routePoints.first(),
                 distanceMeters = SphericalUtil.computeDistanceBetween(routePoints[0], routePoints[1])
             )
@@ -67,16 +71,17 @@ class RoutingEngine {
             val turnAngle = (heading2 - heading1 + 360) % 360
 
             val turnText = when {
-                turnAngle in 20.0..150.0 -> "Turn right"
-                turnAngle in 210.0..340.0 -> "Turn left"
-                else -> "Continue straight"
+                turnAngle in 20.0..150.0 -> context.getString(R.string.nav_turn_right)
+                turnAngle in 210.0..340.0 -> context.getString(R.string.nav_turn_left)
+                else -> context.getString(R.string.nav_continue_straight)
             }
 
             val distance = SphericalUtil.computeDistanceBetween(current, next)
+            val proceedText = context.getString(R.string.nav_proceed_for, distance.toInt())
 
             steps.add(
                 RouteStep(
-                    instruction = "$turnText and proceed for ${distance.toInt()} meters",
+                    instruction = "$turnText $proceedText",
                     location = current,
                     distanceMeters = distance
                 )
@@ -86,7 +91,7 @@ class RoutingEngine {
         // 3. Final arrival step
         steps.add(
             RouteStep(
-                instruction = "You have arrived at your step-free destination",
+                instruction = context.getString(R.string.nav_arrived),
                 location = routePoints.last(),
                 distanceMeters = 0.0
             )
