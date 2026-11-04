@@ -21,7 +21,6 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    // Option 1: Sets locale directly using setLocale and getLanguage
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(
             LocaleHelper.setLocale(newBase, LocaleHelper.getLanguage(newBase))
@@ -34,7 +33,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // Request runtime permissions for location, camera, and notifications
+        // Request runtime permissions
         val permissions = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -51,7 +50,7 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
         }
 
-        // 1. Handle top inset for the title bar
+        // Apply system window insets for top title bar
         val topTitleBar = findViewById<View>(R.id.top_title_bar)
         if (topTitleBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
@@ -61,7 +60,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 2. Handle bottom inset for the bottom navigation bar
+        // Apply system window insets for bottom bar
         val bottomBar = findViewById<View>(R.id.accessibility_bottom_bar)
         if (bottomBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { v, insets ->
@@ -76,7 +75,7 @@ class MainActivity : AppCompatActivity() {
             loadFragment(HomeFragment())
         }
 
-        // Navigation tab listeners
+        // Bottom Navigation Listeners
         findViewById<Button>(R.id.btn_nav_map)?.setOnClickListener {
             loadFragment(MapNavigationFragment())
         }
@@ -89,26 +88,25 @@ class MainActivity : AppCompatActivity() {
             loadFragment(SosFragment())
         }
 
-        // Top Settings Button Listener -> Displays language selection dialog
+        // Top Language Button Listener -> Displays language selection dialog
         findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
             showLanguageDialog()
         }
     }
 
-    // Displays high-contrast language picker for elderly testing
     private fun showLanguageDialog() {
-        val languages = arrayOf("廣東話 (Cantonese)", "English")
+        val languages = arrayOf("English", "廣東話 (Cantonese)")
         val currentLang = LocaleHelper.getLanguage(this)
-        val checkedItem = if (currentLang == "zh") 0 else 1
+        val checkedItem = if (currentLang == "zh") 1 else 0
 
         AlertDialog.Builder(this)
-            .setTitle(if (currentLang == "zh") "選擇語言 / Language" else "Select Language")
+            .setTitle(if (currentLang == "zh") "選擇語言 / Select Language" else "Select Language / 選擇語言")
             .setSingleChoiceItems(languages, checkedItem) { dialog, which ->
-                val selectedLang = if (which == 0) "zh" else "en"
+                val selectedLang = if (which == 1) "zh" else "en"
                 if (selectedLang != currentLang) {
                     LocaleHelper.setLocale(this, selectedLang)
                     dialog.dismiss()
-                    recreate() // Reload activity with updated language strings
+                    recreate() // Reload Activity to update UI strings dynamically
                 }
             }
             .setNegativeButton(if (currentLang == "zh") "取消" else "Cancel", null)
@@ -123,7 +121,6 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
-    // Helper method to replace fragments inside fragment_container
     private fun loadFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
