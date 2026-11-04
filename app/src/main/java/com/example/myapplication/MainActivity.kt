@@ -71,7 +71,8 @@ class MainActivity : AppCompatActivity() {
             if (navigateTo == "CHECK_IN") {
                 loadFragment(CheckInFragment.newInstance(poiName))
             } else {
-                loadFragment(MapNavigationFragment())
+                // 修改處：App 打開時預設進入 HomeFragment (Welcome page)
+                loadFragment(HomeFragment())
             }
         }
 
@@ -86,6 +87,11 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
             loadFragment(SosFragment())
+        }
+
+        // 頂部 Setting 按鈕點擊事件
+        findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
+            // TODO: setting listener
         }
     }
 
