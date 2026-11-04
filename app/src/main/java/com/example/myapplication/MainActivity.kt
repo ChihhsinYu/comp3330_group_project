@@ -21,9 +21,11 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    // Ensures the app context uses the chosen language (Cantonese / English)
+    // Option 1: Sets locale directly using setLocale and getLanguage
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.onAttach(newBase))
+        super.attachBaseContext(
+            LocaleHelper.setLocale(newBase, LocaleHelper.getLanguage(newBase))
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
