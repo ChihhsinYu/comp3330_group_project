@@ -107,6 +107,9 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
+    // OSMdroid (OpenStreetMap for Android)
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+
     // Google Maps SDK & Location Services
 
     // Jetpack Compose wrapper for Google Maps rendering (Target: Map FPS >= 55)
@@ -144,6 +147,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation("org.robolectric:robolectric:4.11.1") // Fast JVM unit testing without emulator
+    testImplementation("androidx.test:core-ktx:1.6.1")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

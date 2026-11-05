@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.local.ObstacleDao
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.data.repository.ObstacleRepository
+import com.example.myapplication.util.HkPlace
+import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.example.myapplication.util.RouteStep
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
@@ -19,8 +21,17 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.osmdroid.util.GeoPoint
 import java.util.UUID
 import javax.inject.Inject
+
+data class MapUiState(
+    val searchQuery: String = "",
+    val searchResults: List<HkPlace> = emptyList(),
+    val selectedPlace: HkPlace? = null,
+    val geoRoutePoints: List<GeoPoint> = emptyList(),
+    val isSearching: Boolean = false
+)
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
@@ -30,7 +41,6 @@ class MapViewModel @Inject constructor(
     private val routingEngine: RoutingEngine
 ) : ViewModel() {
 
-    // Automatically observes Room database updates in real time
     val obstacles: StateFlow<List<ObstacleEntity>> = obstacleDao.getAllObstacles()
         .stateIn(
             scope = viewModelScope,
@@ -38,46 +48,71 @@ class MapViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    private val _uiState = MutableStateFlow(MapUiState(searchResults = HongKongLocationSearchEngine.hkPlaces))
+    val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+
     private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
     val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
 
-    // Turn-by-turn navigation steps for walking guidance
     private val _routeSteps = MutableStateFlow<List<RouteStep>>(emptyList())
     val routeSteps: StateFlow<List<RouteStep>> = _routeSteps.asStateFlow()
 
-    private var activeOrigin: LatLng? = null
-    private var activeDestination: LatLng? = null
-    private var activeRawPoints: List<LatLng> = emptyList()
+    private var activeOriginGeo: GeoPoint = GeoPoint(22.2819, 114.1581) // Central MTR
 
     init {
-        // Dynamic automatic rerouting whenever Room DB obstacle pins update
         obstacles.onEach { updatedObstacles ->
-            val origin = activeOrigin
-            val dest = activeDestination
-            if (origin != null && dest != null && activeRawPoints.isNotEmpty()) {
-                val safeRoute = routingEngine.calculateStepFreeRoute(
-                    origin = origin,
-                    destination = dest,
-                    rawRoutePoints = activeRawPoints,
-                    obstacles = updatedObstacles
-                )
-                _routePoints.value = safeRoute
-                _routeSteps.value = routingEngine.generateTurnByTurnSteps(context, safeRoute)
+            val place = _uiState.value.selectedPlace
+            if (place != null) {
+                calculateStepFreeRouteToPlace(place, updatedObstacles)
             }
         }.launchIn(viewModelScope)
     }
 
-    /**
-     * Records or updates an obstacle pin directly into the Room database.
-     */
-    fun addObstaclePin(latLng: LatLng, id: String = UUID.randomUUID().toString()) {
+    fun onSearchQueryChanged(query: String) {
+        val matches = HongKongLocationSearchEngine.searchPlaces(query)
+        _uiState.value = _uiState.value.copy(
+            searchQuery = query,
+            searchResults = matches
+        )
+    }
+
+    fun selectPlace(place: HkPlace) {
+        _uiState.value = _uiState.value.copy(
+            selectedPlace = place,
+            searchQuery = place.nameEn
+        )
+        viewModelScope.launch {
+            calculateStepFreeRouteToPlace(place, obstacles.value)
+        }
+    }
+
+    private suspend fun calculateStepFreeRouteToPlace(place: HkPlace, currentObstacles: List<ObstacleEntity>) {
+        val rawGeo = listOf(
+            activeOriginGeo,
+            GeoPoint((activeOriginGeo.latitude + place.location.latitude) / 2.0, (activeOriginGeo.longitude + place.location.longitude) / 2.0),
+            place.location
+        )
+        val safeGeo = routingEngine.calculateStepFreeRouteGeo(
+            origin = activeOriginGeo,
+            destination = place.location,
+            rawRoutePoints = rawGeo,
+            obstacles = currentObstacles
+        )
+        _uiState.value = _uiState.value.copy(geoRoutePoints = safeGeo)
+        _routePoints.value = safeGeo.map { LatLng(it.latitude, it.longitude) }
+
+        val steps = routingEngine.generateTurnByTurnStepsGeo(context, safeGeo)
+        _routeSteps.value = steps
+    }
+
+    fun addObstaclePinGeo(geoPoint: GeoPoint, type: String = "stairs") {
         viewModelScope.launch {
             val newObstacle = ObstacleEntity(
-                id = id,
-                type = "User Recorded Obstacle",
-                description = "Reported on Map",
-                latitude = latLng.latitude,
-                longitude = latLng.longitude,
+                id = UUID.randomUUID().toString(),
+                type = type,
+                description = "Obstacle tag: $type",
+                latitude = geoPoint.latitude,
+                longitude = geoPoint.longitude,
                 floor = 0,
                 imageUrl = null,
                 timestamp = System.currentTimeMillis(),
@@ -87,41 +122,25 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Syncs remote obstacles from Firestore in the specified bounding box into Room DB.
-     */
-    fun syncRemoteObstacles(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double) {
-        viewModelScope.launch {
-            obstacleRepo.syncRemoteObstaclesToRoom(
-                obstacleDao = obstacleDao,
-                minLat = minLat,
-                maxLat = maxLat,
-                minLng = minLng,
-                maxLng = maxLng
-            )
-        }
+    fun addObstaclePin(latLng: LatLng, id: String = UUID.randomUUID().toString()) {
+        addObstaclePinGeo(GeoPoint(latLng.latitude, latLng.longitude), "stairs")
     }
 
-    /**
-     * Executes the step-free routing algorithm and generates localized turn-by-turn instructions.
-     */
     fun recalculateRoute(origin: LatLng, destination: LatLng, rawPoints: List<LatLng>) {
-        activeOrigin = origin
-        activeDestination = destination
-        activeRawPoints = rawPoints
+        val originGeo = GeoPoint(origin.latitude, origin.longitude)
+        val destGeo = GeoPoint(destination.latitude, destination.longitude)
+        val rawGeo = rawPoints.map { GeoPoint(it.latitude, it.longitude) }
 
         viewModelScope.launch {
-            val safeRoute = routingEngine.calculateStepFreeRoute(
-                origin = origin,
-                destination = destination,
-                rawRoutePoints = rawPoints,
+            val safeGeo = routingEngine.calculateStepFreeRouteGeo(
+                origin = originGeo,
+                destination = destGeo,
+                rawRoutePoints = rawGeo,
                 obstacles = obstacles.value
             )
-            _routePoints.value = safeRoute
-
-            // Generate localized turn-by-turn steps (Cantonese / English) for walking guidance
-            val steps = routingEngine.generateTurnByTurnSteps(context, safeRoute)
-            _routeSteps.value = steps
+            _uiState.value = _uiState.value.copy(geoRoutePoints = safeGeo)
+            _routePoints.value = safeGeo.map { LatLng(it.latitude, it.longitude) }
+            _routeSteps.value = routingEngine.generateTurnByTurnStepsGeo(context, safeGeo)
         }
     }
 }

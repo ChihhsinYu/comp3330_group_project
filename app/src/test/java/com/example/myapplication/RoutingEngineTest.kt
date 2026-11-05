@@ -1,5 +1,7 @@
 package com.example.myapplication
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
@@ -8,10 +10,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class RoutingEngineTest {
 
     private val routingEngine = RoutingEngine()
+    private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
     fun calculateStepFreeRoute_filtersOutPointsNearObstacles() = runBlocking {
@@ -54,7 +62,7 @@ class RoutingEngineTest {
             LatLng(22.2830, 114.1590)
         )
 
-        val steps = routingEngine.generateTurnByTurnSteps(points)
+        val steps = routingEngine.generateTurnByTurnSteps(context, points)
         assertTrue("Steps list must not be empty", steps.isNotEmpty())
         assertEquals("Head towards destination", steps.first().instruction)
         assertTrue("Final step must indicate arrival", steps.last().instruction.contains("arrived"))
