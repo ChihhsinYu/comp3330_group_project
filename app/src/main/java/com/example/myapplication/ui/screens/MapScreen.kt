@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -47,7 +49,6 @@ fun MapScreen(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    // Default camera center set to Central, Hong Kong
     val defaultLocation = LatLng(22.2819, 114.1581)
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(defaultLocation, 16f)
@@ -64,12 +65,10 @@ fun MapScreen(
                 zoomControlsEnabled = false,
                 myLocationButtonEnabled = hasLocationPermission
             ),
-            // Captures user long-press on map to add an obstacle pin
             onMapLongClick = { latLng ->
                 onAddObstacle(latLng)
             }
         ) {
-            // Render all obstacle pins currently in the database
             obstacles.forEach { obstacle ->
                 val markerState = remember(obstacle.id, obstacle.latitude, obstacle.longitude) {
                     MarkerState(position = LatLng(obstacle.latitude, obstacle.longitude))
@@ -83,24 +82,23 @@ fun MapScreen(
                 )
             }
 
-            // Draw current active step-free polyline
             if (routePoints.isNotEmpty()) {
                 Polyline(
                     points = routePoints,
-                    color = Color(0xFF0066CC), // High-contrast accessible blue
+                    color = Color(0xFF0066CC),
                     width = 12f
                 )
             }
         }
 
-        // Action button to trigger manual route recalculation
+        // Floating action button uses localized string resources
         FloatingActionButton(
             onClick = { onRerouteRequested() },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Text(text = "Recalculate Route")
+            Text(text = stringResource(R.string.recalculate_route))
         }
     }
 }

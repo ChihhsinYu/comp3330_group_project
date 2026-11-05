@@ -1,30 +1,39 @@
 package com.example.myapplication
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import com.example.myapplication.geofence.PoiGeofenceManager
+import com.example.myapplication.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(
+            LocaleHelper.setLocale(newBase, LocaleHelper.getLanguage(newBase))
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // Request runtime permissions for location, camera, and notifications
+        // Request runtime permissions
         val permissions = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -39,12 +48,9 @@ class MainActivity : AppCompatActivity() {
         }
         if (missingPermissions.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
-        } else {
-            // Register indoor POI geofences
-            PoiGeofenceManager(this).registerPois()
         }
 
-        // 1. Handle top inset for the title bar
+        // Apply system window insets for top title bar
         val topTitleBar = findViewById<View>(R.id.top_title_bar)
         if (topTitleBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
@@ -54,7 +60,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 2. Handle bottom inset for the bottom navigation bar
+        // Apply system window insets for bottom bar
         val bottomBar = findViewById<View>(R.id.accessibility_bottom_bar)
         if (bottomBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { v, insets ->
@@ -64,18 +70,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Load default fragment or handle notification check-in navigation
+        // Load default fragment on fresh start
         if (savedInstanceState == null) {
-            val navigateTo = intent?.getStringExtra("EXTRA_NAVIGATE_TO")
-            val poiName = intent?.getStringExtra("EXTRA_POI_NAME") ?: "Central MTR Station"
-            if (navigateTo == "CHECK_IN") {
-                loadFragment(CheckInFragment.newInstance(poiName))
-            } else {
-                loadFragment(MapNavigationFragment())
-            }
+            loadFragment(HomeFragment())
         }
 
-        // Navigation tab listeners matching activity_main.xml button IDs
+        // Bottom Navigation Listeners
         findViewById<Button>(R.id.btn_nav_map)?.setOnClickListener {
             loadFragment(MapNavigationFragment())
         }
@@ -87,6 +87,30 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_nav_sos)?.setOnClickListener {
             loadFragment(SosFragment())
         }
+
+        // Top Language Button Listener -> Displays language selection dialog
+        findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
+            showLanguageDialog()
+        }
+    }
+
+    private fun showLanguageDialog() {
+        val languages = arrayOf("English", "廣東話 (Cantonese)")
+        val currentLang = LocaleHelper.getLanguage(this)
+        val checkedItem = if (currentLang == "zh") 1 else 0
+
+        AlertDialog.Builder(this)
+            .setTitle(if (currentLang == "zh") "選擇語言 / Select Language" else "Select Language / 選擇語言")
+            .setSingleChoiceItems(languages, checkedItem) { dialog, which ->
+                val selectedLang = if (which == 1) "zh" else "en"
+                if (selectedLang != currentLang) {
+                    LocaleHelper.setLocale(this, selectedLang)
+                    dialog.dismiss()
+                    recreate() // Reload Activity to update UI strings dynamically
+                }
+            }
+            .setNegativeButton(if (currentLang == "zh") "取消" else "Cancel", null)
+            .show()
     }
 
     override fun onRequestPermissionsResult(
@@ -95,12 +119,8 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            PoiGeofenceManager(this).registerPois()
-        }
     }
 
-    // Helper method to replace fragments inside fragment_container
     private fun loadFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)

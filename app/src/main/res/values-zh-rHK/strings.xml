@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">NAV EASE</string>
+    <string name="btn_setting">🌐 語言</string>
+    <string name="btn_map">地圖</string>
+    <string name="btn_obstacle">障礙物</string>
+    <string name="btn_sos">求助</string>
+
+    <string name="recalculate_route">重新計算路線</string>
+    <string name="obstacle_reported">使用者記錄障礙物</string>
+    <string name="reported_via_map">透過地圖長按舉報</string>
+    <string name="lang_cantonese">廣東話</string>
+    <string name="lang_english">English</string>
+
+    <!-- Turn-by-Turn Navigation Instructions -->
+    <string name="nav_head_towards">向目的地前進</string>
+    <string name="nav_turn_right">向右轉</string>
+    <string name="nav_turn_left">向左轉</string>
+    <string name="nav_continue_straight">繼續直行</string>
+    <string name="nav_proceed_for">並前行 %1$d 米</string>
+    <string name="nav_arrived">您已到達無障礙目的地</string>
+</resources>
