@@ -109,6 +109,7 @@ dependencies {
 
     // OSMdroid (OpenStreetMap for Android)
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("androidx.preference:preference-ktx:1.2.1")
 
     // Google Maps SDK & Location Services
 

@@ -1,7 +1,7 @@
 package com.example.myapplication
 
 import android.app.Application
-import android.content.Context
+import androidx.preference.PreferenceManager
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.HiltAndroidApp
@@ -12,9 +12,12 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Configure OSMdroid OpenStreetMap user agent and tile cache
-        Configuration.getInstance().load(this, getSharedPreferences("osmdroid_prefs", MODE_PRIVATE))
-        Configuration.getInstance().userAgentValue = packageName
+        // 1. Load osmdroid configuration using PreferenceManager
+        val ctx = applicationContext
+        Configuration.getInstance().load(ctx, PreferenceManager.getDefaultSharedPreferences(ctx))
+
+        // 2. Set explicit unique User-Agent complying with OSM Tile Usage Policy
+        Configuration.getInstance().userAgentValue = "NavEase/1.0 (tvesha@connect.hku.hk)"
 
         if (FirebaseApp.getApps(this).isNotEmpty()) {
             val auth = FirebaseAuth.getInstance()
