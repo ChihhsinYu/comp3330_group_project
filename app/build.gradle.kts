@@ -32,8 +32,8 @@ android {
           //  "String",
           //  "MAPTILER_KEY",
            // "\"${project.findProperty("MAPTILER_KEY") ?: ""}\""
-        //)
-        buildConfigField("String", "MAPTILER_KEY", "\"aOXutX2HTfCEa8P86rdo\"")
+        //)     https://api.maptiler.com/maps/openstreetmap/?key=QvbeYuacyyl60eApVlBe#0.7/22.80535/2.86559
+        buildConfigField("String", "MAPTILER_KEY", "\"QvbeYuacyyl60eApVlBe\"")
     }
 
     buildTypes {

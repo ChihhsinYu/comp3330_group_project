@@ -104,11 +104,11 @@ fun MapScreen(
                     setTileSource(
                         XYTileSource(
                             "MapTiler",
-                            0,                              // min zoom
-                            20,                             // max zoom
-                            256,                            // tile size in px
-                            ".png",                         // extension
-                            arrayOf("https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${BuildConfig.MAPTILER_KEY}")
+                            0,                                              // min zoom
+                            20,                                             // max zoom
+                            256,                                            // tile size in px
+                            ".jpg",                                         // extension ← .jpg now
+                            arrayOf("https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.jpg?key=${BuildConfig.MAPTILER_KEY}")
                         )
                     )
 
@@ -122,6 +122,7 @@ fun MapScreen(
                     android.util.Log.d("NavEaseTile", "Key length: ${BuildConfig.MAPTILER_KEY.length}")
                     android.util.Log.d("NavEaseTile", "UA: ${org.osmdroid.config.Configuration.getInstance().userAgentValue}")
                     android.util.Log.d("NavEaseTile", "Active tile source: ${tileProvider.tileSource.name()}")
+
 
                     // Long press map listener to drop accessibility obstacle/feature pin
                     val eventsOverlay = MapEventsOverlay(object : MapEventsReceiver {
