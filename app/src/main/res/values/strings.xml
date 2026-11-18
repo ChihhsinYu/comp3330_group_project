@@ -29,4 +29,13 @@
     <string name="perm_continue_btn">Continue / 繼續</string>
 
     <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
+
+    <!-- Alerts & SOS Screen -->
+    <string name="sos_title">Alerts &amp; SOS</string>
+    <string name="sos_alert_mode">Alert mode</string>
+    <string name="sos_mode_voice">Voice</string>
+    <string name="sos_mode_vibration">Vibration</string>
+    <string name="sos_mode_both">Both</string>
+    <string name="sos_emergency_contact_hint">Emergency contact number</string>
+    <string name="sos_button_label">SOS</string>
 </resources>
