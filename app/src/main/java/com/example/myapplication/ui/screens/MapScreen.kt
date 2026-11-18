@@ -20,20 +20,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.myapplication.BuildConfig
 import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.google.android.gms.maps.model.LatLng
 import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.util.Locale
-import com.example.myapplication.BuildConfig
-import org.osmdroid.tileprovider.tilesource.XYTileSource
 
 @Composable
 fun MapScreen(
@@ -108,13 +108,19 @@ fun MapScreen(
                             20,                             // max zoom
                             256,                            // tile size in px
                             ".png",                         // extension
-                            arrayOf("https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${com.example.myapplication.BuildConfig.MAPTILER_KEY}")
+                            arrayOf("https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${BuildConfig.MAPTILER_KEY}")
                         )
                     )
+
                     setMultiTouchControls(true)
                     isTilesScaledToDpi = true
                     controller.setZoom(16.5)
                     controller.setCenter(GeoPoint(22.2819, 114.1581)) // Hong Kong Central
+
+                    // Diagnostics — remove after tiles confirmed working
+                    android.util.Log.d("NavEaseTile", "Tile URL: https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${BuildConfig.MAPTILER_KEY}")
+                    android.util.Log.d("NavEaseTile", "Key length: ${BuildConfig.MAPTILER_KEY.length}")
+                    android.util.Log.d("NavEaseTile", "UA: ${org.osmdroid.config.Configuration.getInstance().userAgentValue}")
 
                     // Long press map listener to drop accessibility obstacle/feature pin
                     val eventsOverlay = MapEventsOverlay(object : MapEventsReceiver {
