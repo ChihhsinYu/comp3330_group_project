@@ -24,7 +24,6 @@ import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
-import com.example.myapplication.util.RouteStep
 import com.google.android.gms.maps.model.LatLng
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -71,7 +70,7 @@ fun MapScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedPlace by remember { mutableStateOf<HkPlace?>(null) }
-    var searchResults by remember { mutableStateOf(HongKongLocationSearchEngine.hkPlaces) }
+    var searchResults by remember { mutableStateOf<List<HkPlace>>(HongKongLocationSearchEngine.hkPlaces) }
     var activeRouteSteps by remember { mutableStateOf<List<String>>(emptyList()) }
 
     fun performSearch(query: String) {
@@ -141,7 +140,10 @@ fun MapScreen(
                 val pointsList = if (selectedPlace != null) {
                     listOf(
                         GeoPoint(22.2819, 114.1581),
-                        GeoPoint((22.2819 + selectedPlace!!.location.latitude) / 2.0, (114.1581 + selectedPlace!!.location.longitude) / 2.0),
+                        GeoPoint(
+                            (22.2819 + selectedPlace!!.location.latitude) / 2.0,
+                            (114.1581 + selectedPlace!!.location.longitude) / 2.0
+                        ),
                         selectedPlace!!.location
                     )
                 } else {
@@ -250,7 +252,7 @@ fun MapScreen(
                                     )
                                 }
                             }
-                            Divider()
+                            HorizontalDivider()
                         }
                     }
                 }
