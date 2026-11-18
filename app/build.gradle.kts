@@ -25,14 +25,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
         vectorDrawables {
-            useSupportLibrary = t
+            useSupportLibrary = true
         }
 
-        buildConfigField(
-            "String",
-            "MAPTILER_KEY",
-            "\"${project.findProperty("MAPTILER_KEY") ?: ""}\""
-        )
+        //buildConfigField(
+          //  "String",
+          //  "MAPTILER_KEY",
+           // "\"${project.findProperty("MAPTILER_KEY") ?: ""}\""
+        //)
+        buildConfigField("String", "MAPTILER_KEY", "\"aOXutX2HTfCEa8P86rdo\"")
     }
 
     buildTypes {
