@@ -29,4 +29,13 @@
     <string name="perm_continue_btn">Continue / 繼續</string>
 
     <string name="welcome_to_use_app">歡迎使用\nNAV EASE</string>
+
+    <!-- Alerts & SOS Screen -->
+    <string name="sos_title">提示與緊急求助</string>
+    <string name="sos_alert_mode">提示模式</string>
+    <string name="sos_mode_voice">語音</string>
+    <string name="sos_mode_vibration">震動</string>
+    <string name="sos_mode_both">兩者皆用</string>
+    <string name="sos_emergency_contact_hint">緊急聯絡人電話號碼</string>
+    <string name="sos_button_label">緊急求助 (SOS)</string>
 </resources>
