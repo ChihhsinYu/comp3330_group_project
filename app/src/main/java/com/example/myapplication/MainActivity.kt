@@ -95,8 +95,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBilingualPermissionPrePrompt(permissionsToRequest: Array<String>) {
-        val title = "${getString(R.string.perm_camera_title)}\n& ${getString(R.string.perm_location_title)}"
-        val message = "${getString(R.string.perm_camera_desc)}\n\n────────────────────\n\n${getString(R.string.perm_location_desc)}"
+        val title = "Permissions Needed / 所需權限"
+        val message = """
+            ${getString(R.string.perm_camera_title)}
+            ${getString(R.string.perm_camera_desc)}
+
+            ────────────────────
+
+            ${getString(R.string.perm_location_title)}
+            ${getString(R.string.perm_location_desc)}
+
+            ────────────────────
+
+            ${getString(R.string.perm_notif_title)}
+            ${getString(R.string.perm_notif_desc)}
+        """.trimIndent()
 
         AlertDialog.Builder(this)
             .setTitle(title)
@@ -121,7 +134,7 @@ class MainActivity : AppCompatActivity() {
                 if (selectedLang != currentLang) {
                     LocaleHelper.setLocale(this, selectedLang)
                     dialog.dismiss()
-                    recreate() // Reload Activity to update UI strings dynamically
+                    recreate()
                 }
             }
             .setNegativeButton(if (currentLang == "zh") "取消" else "Cancel", null)
