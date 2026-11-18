@@ -32,8 +32,8 @@ android {
           //  "String",
           //  "MAPTILER_KEY",
            // "\"${project.findProperty("MAPTILER_KEY") ?: ""}\""
-        //)     https://api.maptiler.com/maps/openstreetmap/?key=QvbeYuacyyl60eApVlBe#0.7/22.80535/2.86559
-        buildConfigField("String", "MAPTILER_KEY", "\"QvbeYuacyyl60eApVlBe\"")
+        //)
+        buildConfigField("String", "MAPTILER_API_KEY", "\"QvbeYuacyyl60eApVlBe\"")
     }
 
     buildTypes {
@@ -81,6 +81,7 @@ android {
 }
 
 dependencies {
+    implementation("org.maplibre.gl:android-sdk:11.5.2")
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-analytics")
@@ -115,9 +116,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
-    // OSMdroid (OpenStreetMap for Android)
-    implementation("org.osmdroid:osmdroid-android:6.1.18")
-    implementation("androidx.preference:preference-ktx:1.2.1")
 
     // Google Maps SDK & Location Services
 

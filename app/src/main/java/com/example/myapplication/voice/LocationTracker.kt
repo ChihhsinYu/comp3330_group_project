@@ -6,12 +6,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.content.ContextCompat
+import com.example.myapplication.util.GeoPoint
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -33,15 +33,15 @@ class LocationTracker(context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun getLastLocation(context: Context): LatLng? {
+    suspend fun getLastLocation(context: Context): GeoPoint? {
         if (!hasLocationPermission(context)) return null
         val location: Location = fusedClient.lastLocation.await() ?: return null
-        return LatLng(location.latitude, location.longitude)
+        return GeoPoint(location.latitude, location.longitude)
     }
 
-    /** Emits a LatLng roughly every [intervalMs] while collected. Stops updates when the flow is cancelled. */
+    /** Emits a GeoPoint roughly every [intervalMs] while collected. Stops updates when the flow is cancelled. */
     @SuppressLint("MissingPermission")
-    fun observeLocationUpdates(context: Context, intervalMs: Long = 3000L): Flow<LatLng> = callbackFlow {
+    fun observeLocationUpdates(context: Context, intervalMs: Long = 3000L): Flow<GeoPoint> = callbackFlow {
         if (!hasLocationPermission(context)) {
             close()
             return@callbackFlow
@@ -50,7 +50,7 @@ class LocationTracker(context: Context) {
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMs).build()
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
-                result.lastLocation?.let { trySend(LatLng(it.latitude, it.longitude)) }
+                result.lastLocation?.let { trySend(GeoPoint(it.latitude, it.longitude)) }
             }
         }
 

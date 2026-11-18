@@ -5,10 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
+import com.example.myapplication.util.GeoPoint
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.example.myapplication.util.RouteStep
-import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,7 @@ data class MapUiState(
     val searchQuery: String = "",
     val searchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
     val selectedPlace: HkPlace? = null,
-    val routePoints: List<LatLng> = emptyList(),
+    val routePoints: List<GeoPoint> = emptyList(),
     val activeTagFilter: String? = null,
     val isRerouting: Boolean = false
 )
@@ -35,8 +35,8 @@ class MapViewModel @Inject constructor(
     private val _obstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
     val obstacles: StateFlow<List<ObstacleEntity>> = _obstacles.asStateFlow()
 
-    private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
-    val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
+    private val _routePoints = MutableStateFlow<List<GeoPoint>>(emptyList())
+    val routePoints: StateFlow<List<GeoPoint>> = _routePoints.asStateFlow()
 
     private val _routeSteps = MutableStateFlow<List<RouteStep>>(emptyList())
     val routeSteps: StateFlow<List<RouteStep>> = _routeSteps.asStateFlow()
@@ -83,9 +83,9 @@ class MapViewModel @Inject constructor(
     }
 
     fun selectPlace(place: HkPlace) {
-        val startPoint = LatLng(22.2819, 114.1581) // Central MTR Station
-        val endPoint = LatLng(place.location.latitude, place.location.longitude)
-        val midPoint = LatLng(
+        val startPoint = GeoPoint(22.2819, 114.1581) // Central MTR Station
+        val endPoint = GeoPoint(place.location.latitude, place.location.longitude)
+        val midPoint = GeoPoint(
             (startPoint.latitude + endPoint.latitude) / 2.0,
             (startPoint.longitude + endPoint.longitude) / 2.0
         )
@@ -121,11 +121,11 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun addObstaclePin(latLng: LatLng, type: String = "construction", description: String? = null) {
-        addObstacle(latLng, type, description)
+    fun addObstaclePin(point: GeoPoint, type: String = "construction", description: String? = null) {
+        addObstacle(point, type, description)
     }
 
-    fun addObstacle(latLng: LatLng, type: String = "construction", description: String? = null) {
+    fun addObstacle(point: GeoPoint, type: String = "construction", description: String? = null) {
         val now = System.currentTimeMillis()
         val tempId = UUID.randomUUID().toString()
 
@@ -133,8 +133,8 @@ class MapViewModel @Inject constructor(
             id = tempId,
             type = type,
             description = description ?: "Reported via long-press on Map",
-            latitude = latLng.latitude,
-            longitude = latLng.longitude,
+            latitude = point.latitude,
+            longitude = point.longitude,
             floor = 0,
             imageUrl = null,
             timestamp = now,
@@ -148,8 +148,8 @@ class MapViewModel @Inject constructor(
                     Obstacle(
                         id = tempId,
                         type = type,
-                        latitude = latLng.latitude,
-                        longitude = latLng.longitude,
+                        latitude = point.latitude,
+                        longitude = point.longitude,
                         timestamp = now
                     )
                 )

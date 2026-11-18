@@ -3,39 +3,52 @@ package com.example.myapplication.util
 import android.content.Context
 import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.SphericalUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.osmdroid.util.GeoPoint
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+// Your own lightweight lat/lng type — no external library
+data class GeoPoint(val latitude: Double, val longitude: Double)
 
 class RoutingEngine {
 
-    // Safe distance threshold in meters to clear reported obstacle pins
     private val OBSTACLE_AVOIDANCE_RADIUS_METERS = 15.0
 
     /**
-     * Calculates step-free route using OSMdroid GeoPoints.
-     * Filters out route coordinates that pass near reported obstacles or stairs.
+     * Haversine distance between two lat/lng points, in meters.
+     * Replaces osmdroid's GeoPoint.distanceToAsDouble and Google's SphericalUtil.
      */
-    suspend fun calculateStepFreeRouteGeo(
+    private fun distanceMeters(a: GeoPoint, b: GeoPoint): Double {
+        val earthRadius = 6_371_000.0 // meters
+        val lat1 = Math.toRadians(a.latitude)
+        val lat2 = Math.toRadians(b.latitude)
+        val dLat = Math.toRadians(b.latitude - a.latitude)
+        val dLng = Math.toRadians(b.longitude - a.longitude)
+
+        val h = sin(dLat / 2) * sin(dLat / 2) +
+                cos(lat1) * cos(lat2) * sin(dLng / 2) * sin(dLng / 2)
+        return 2 * earthRadius * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /**
+     * Filters a raw route to remove points within the obstacle avoidance radius.
+     */
+    suspend fun calculateStepFreeRoute(
         origin: GeoPoint,
         destination: GeoPoint,
         rawRoutePoints: List<GeoPoint>,
         obstacles: List<ObstacleEntity>
     ): List<GeoPoint> = withContext(Dispatchers.Default) {
         val safeRoute = mutableListOf<GeoPoint>()
-
         for (point in rawRoutePoints) {
             val intersectsObstacle = obstacles.any { obstacle ->
                 val obstacleGeo = GeoPoint(obstacle.latitude, obstacle.longitude)
-                point.distanceToAsDouble(obstacleGeo) < OBSTACLE_AVOIDANCE_RADIUS_METERS
+                distanceMeters(point, obstacleGeo) < OBSTACLE_AVOIDANCE_RADIUS_METERS
             }
-
-            // Only append coordinates clear of obstacle radius
-            if (!intersectsObstacle) {
-                safeRoute.add(point)
-            }
+            if (!intersectsObstacle) safeRoute.add(point)
         }
         if (safeRoute.isEmpty() && rawRoutePoints.isNotEmpty()) {
             safeRoute.addAll(rawRoutePoints)
@@ -44,28 +57,9 @@ class RoutingEngine {
     }
 
     /**
-     * Overload for LatLng backward compatibility in existing tests.
+     * Generates turn-by-turn step instructions from a route polyline.
      */
-    suspend fun calculateStepFreeRoute(
-        origin: LatLng,
-        destination: LatLng,
-        rawRoutePoints: List<LatLng>,
-        obstacles: List<ObstacleEntity>
-    ): List<LatLng> = withContext(Dispatchers.Default) {
-        val rawGeo = rawRoutePoints.map { GeoPoint(it.latitude, it.longitude) }
-        val safeGeo = calculateStepFreeRouteGeo(
-            origin = GeoPoint(origin.latitude, origin.longitude),
-            destination = GeoPoint(destination.latitude, destination.longitude),
-            rawRoutePoints = rawGeo,
-            obstacles = obstacles
-        )
-        safeGeo.map { LatLng(it.latitude, it.longitude) }
-    }
-
-    /**
-     * Generates localized turn-by-turn step instructions for OSMdroid GeoPoints.
-     */
-    suspend fun generateTurnByTurnStepsGeo(
+    suspend fun generateTurnByTurnSteps(
         context: Context,
         routePoints: List<GeoPoint>
     ): List<RouteStep> = withContext(Dispatchers.Default) {
@@ -73,70 +67,54 @@ class RoutingEngine {
 
         val steps = mutableListOf<RouteStep>()
 
-        // 1. Initial departure step
-        val firstDistance = routePoints[0].distanceToAsDouble(routePoints[1])
+        val firstDistance = distanceMeters(routePoints[0], routePoints[1])
         steps.add(
             RouteStep(
                 instruction = context.getString(R.string.nav_head_towards),
-                location = LatLng(routePoints.first().latitude, routePoints.first().longitude),
+                location = routePoints.first(),
                 distanceMeters = firstDistance
             )
         )
 
-        // 2. Evaluate headings to calculate turn instructions along the route
         for (i in 1 until routePoints.size - 1) {
             val current = routePoints[i]
             val next = routePoints[i + 1]
-
-            val distance = current.distanceToAsDouble(next)
+            val distance = distanceMeters(current, next)
             val proceedText = context.getString(R.string.nav_proceed_for, distance.toInt())
             val turnText = context.getString(R.string.nav_continue_straight)
-
             steps.add(
                 RouteStep(
                     instruction = "$turnText $proceedText",
-                    location = LatLng(current.latitude, current.longitude),
+                    location = current,
                     distanceMeters = distance
                 )
             )
         }
 
-        // 3. Final arrival step
         steps.add(
             RouteStep(
                 instruction = context.getString(R.string.nav_arrived),
-                location = LatLng(routePoints.last().latitude, routePoints.last().longitude),
+                location = routePoints.last(),
                 distanceMeters = 0.0
             )
         )
-
         steps
     }
 
-    suspend fun generateTurnByTurnSteps(
-        context: Context,
-        routePoints: List<LatLng>
-    ): List<RouteStep> = generateTurnByTurnStepsGeo(
-        context = context,
-        routePoints = routePoints.map { GeoPoint(it.latitude, it.longitude) }
-    )
-
     fun shouldTriggerReroute(
-        currentLocation: LatLng,
-        activeRoute: List<LatLng>,
+        currentLocation: GeoPoint,
+        activeRoute: List<GeoPoint>,
         nearbyObstacles: List<ObstacleEntity>
     ): Boolean {
         val isOffRoute = activeRoute.none { point ->
-            SphericalUtil.computeDistanceBetween(currentLocation, point) < 20.0
+            distanceMeters(currentLocation, point) < 20.0
         }
-
         val obstacleAhead = nearbyObstacles.any { obstacle ->
-            val obstacleLatLng = LatLng(obstacle.latitude, obstacle.longitude)
+            val obstacleGeo = GeoPoint(obstacle.latitude, obstacle.longitude)
             activeRoute.any { routePoint ->
-                SphericalUtil.computeDistanceBetween(routePoint, obstacleLatLng) < OBSTACLE_AVOIDANCE_RADIUS_METERS
+                distanceMeters(routePoint, obstacleGeo) < OBSTACLE_AVOIDANCE_RADIUS_METERS
             }
         }
-
         return isOffRoute || obstacleAhead
     }
 }

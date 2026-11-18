@@ -26,12 +26,6 @@ class MapNavigationFragment : Fragment() {
         ViewModelProvider(this)[WalkingGuidanceViewModel::class.java]
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        org.osmdroid.config.Configuration.getInstance().userAgentValue = requireContext().packageName
-        super.onCreate(savedInstanceState)
-    }
-
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -42,7 +36,6 @@ class MapNavigationFragment : Fragment() {
                 val obstacles by viewModel.obstacles.collectAsState()
                 val routePoints by viewModel.routePoints.collectAsState()
 
-                // Runs until this screen leaves composition (navigating away cancels it)
                 LaunchedEffect(Unit) {
                     walkingGuidanceViewModel.runGuidance(viewModel.routeSteps, viewModel.obstacles)
                 }
@@ -50,8 +43,8 @@ class MapNavigationFragment : Fragment() {
                 MapScreen(
                     obstacles = obstacles,
                     routePoints = routePoints,
-                    onAddObstacle = { latLng ->
-                        viewModel.addObstaclePin(latLng)
+                    onAddObstacle = { point ->
+                        viewModel.addObstaclePin(point)
                     },
                     onRerouteRequested = {
                         viewModel.recalculateRoute()

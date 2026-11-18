@@ -1,6 +1,5 @@
 package com.example.myapplication.util
 
-import org.osmdroid.util.GeoPoint
 
 data class HkPlace(
     val nameEn: String,

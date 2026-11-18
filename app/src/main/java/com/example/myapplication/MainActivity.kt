@@ -15,10 +15,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import androidx.preference.PreferenceManager
 import com.example.myapplication.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
-import org.osmdroid.config.Configuration
+
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -32,12 +31,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. Load osmdroid configuration using context and PreferenceManager
-        val ctx = applicationContext
-        Configuration.getInstance().load(ctx, PreferenceManager.getDefaultSharedPreferences(ctx))
-
-        // 2. Set explicit unique User-Agent complying with OSM Tile Usage Policy
-        Configuration.getInstance().userAgentValue = "NavEase/1.0 (tvesha@connect.hku.hk)"
 
         // 3. Inflate layout AFTER setting the user agent
         enableEdgeToEdge()
