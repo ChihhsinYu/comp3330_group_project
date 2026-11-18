@@ -27,4 +27,6 @@
     <string name="perm_location_desc">NAV EASE needs your location to guide you along step-free Hong Kong routes.\n\nNAV EASE 需要存取您的位置以提供無障礙路線導航。請選擇「精確 (Precise)」及「使用應用程式時 (While using the app)」。</string>
 
     <string name="perm_continue_btn">Continue / 繼續</string>
+
+    <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
 </resources>
