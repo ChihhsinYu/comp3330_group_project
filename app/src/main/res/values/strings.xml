@@ -45,4 +45,16 @@
     <string name="sos_sms_opened">SMS app opened with your location. Review and send.</string>
     <string name="sos_contact_cd">Emergency contact phone number input</string>
     <string name="sos_button_cd">Send SOS message with my current location</string>
+
+    <!-- Obstacle Report & Camera Capture Screens -->
+    <string name="camera_permission_required">Camera permission is required to capture obstacle photos.</string>
+    <string name="report_confirm_title">Confirm Obstacle Tags</string>
+    <string name="report_scout_points">%1$s · \%2$d Scout Points</string>
+    <string name="report_analysing">Analysing with ML Kit…</string>
+    <string name="report_suggested_tags">Suggested tags (tap to toggle)</string>
+    <string name="report_severity">Severity</string>
+    <string name="report_sev_blocks">Blocks route</string>
+    <string name="report_sev_passable">Passable with difficulty</string>
+    <string name="report_submit">Submit Report</string>
+    <string name="report_submitting">Submitting…</string>
 </resources>
