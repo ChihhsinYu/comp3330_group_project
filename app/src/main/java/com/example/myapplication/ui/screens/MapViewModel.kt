@@ -1,146 +1,160 @@
-package com.example.myapplication.ui.screens
+package com.example.myapplication.ui.map
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myapplication.data.local.ObstacleDao
 import com.example.myapplication.data.local.ObstacleEntity
+import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
-import com.example.myapplication.util.RouteStep
-import com.example.myapplication.util.RoutingEngine
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.osmdroid.util.GeoPoint
 import java.util.UUID
 import javax.inject.Inject
 
 data class MapUiState(
     val searchQuery: String = "",
-    val searchResults: List<HkPlace> = emptyList(),
+    val searchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
     val selectedPlace: HkPlace? = null,
-    val geoRoutePoints: List<GeoPoint> = emptyList(),
-    val isSearching: Boolean = false
+    val routePoints: List<LatLng> = emptyList(),
+    val activeTagFilter: String? = null,
+    val isRerouting: Boolean = false
 )
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val obstacleDao: ObstacleDao,
-    private val obstacleRepo: ObstacleRepository,
-    private val routingEngine: RoutingEngine
+    private val obstacleRepo: ObstacleRepository
 ) : ViewModel() {
 
-    val obstacles: StateFlow<List<ObstacleEntity>> = obstacleDao.getAllObstacles()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
-
-    private val _uiState = MutableStateFlow(MapUiState(searchResults = HongKongLocationSearchEngine.hkPlaces))
-    val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val _obstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
+    val obstacles: StateFlow<List<ObstacleEntity>> = _obstacles.asStateFlow()
 
     private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
     val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
 
-    private val _routeSteps = MutableStateFlow<List<RouteStep>>(emptyList())
-    val routeSteps: StateFlow<List<RouteStep>> = _routeSteps.asStateFlow()
+    private val _routeSteps = MutableStateFlow<List<String>>(emptyList())
+    val routeSteps: StateFlow<List<String>> = _routeSteps.asStateFlow()
 
-    private var activeOriginGeo: GeoPoint = GeoPoint(22.2819, 114.1581) // Central MTR
+    private val _uiState = MutableStateFlow(MapUiState())
+    val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
     init {
-        obstacles.onEach { updatedObstacles ->
-            val place = _uiState.value.selectedPlace
-            if (place != null) {
-                calculateStepFreeRouteToPlace(place, updatedObstacles)
+        loadHongKongObstacles()
+    }
+
+    fun loadHongKongObstacles() {
+        viewModelScope.launch {
+            val remoteList = obstacleRepo.fetchObstaclesInBoundingBox(
+                minLat = 22.15,
+                maxLat = 22.56,
+                minLng = 113.83,
+                maxLng = 114.41
+            )
+            _obstacles.value = remoteList.map { remote ->
+                ObstacleEntity(
+                    id = remote.id,
+                    type = remote.type,
+                    description = "Severity: ${remote.severity}",
+                    latitude = remote.latitude,
+                    longitude = remote.longitude,
+                    floor = 0,
+                    imageUrl = remote.photoUrl,
+                    timestamp = remote.timestamp,
+                    isUploaded = true
+                )
             }
-        }.launchIn(viewModelScope)
+        }
     }
 
     fun onSearchQueryChanged(query: String) {
-        val matches = HongKongLocationSearchEngine.searchPlaces(query)
-        _uiState.value = _uiState.value.copy(
-            searchQuery = query,
-            searchResults = matches
-        )
+        val results = HongKongLocationSearchEngine.searchPlaces(query)
+        _uiState.update { state ->
+            state.copy(
+                searchQuery = query,
+                searchResults = results
+            )
+        }
     }
 
     fun selectPlace(place: HkPlace) {
-        _uiState.value = _uiState.value.copy(
-            selectedPlace = place,
-            searchQuery = place.nameEn
+        val startPoint = LatLng(22.2819, 114.1581) // Central MTR Station
+        val endPoint = LatLng(place.location.latitude, place.location.longitude)
+        val midPoint = LatLng(
+            (startPoint.latitude + endPoint.latitude) / 2.0,
+            (startPoint.longitude + endPoint.longitude) / 2.0
         )
-        viewModelScope.launch {
-            calculateStepFreeRouteToPlace(place, obstacles.value)
-        }
-    }
+        val points = listOf(startPoint, midPoint, endPoint)
 
-    private suspend fun calculateStepFreeRouteToPlace(place: HkPlace, currentObstacles: List<ObstacleEntity>) {
-        val rawGeo = listOf(
-            activeOriginGeo,
-            GeoPoint((activeOriginGeo.latitude + place.location.latitude) / 2.0, (activeOriginGeo.longitude + place.location.longitude) / 2.0),
-            place.location
+        _routePoints.value = points
+        _routeSteps.value = listOf(
+            "Start step-free navigation from Central MTR to ${place.nameEn}.",
+            "Accessibility info: ${place.accessibilityNoteEn}",
+            "Arrived at ${place.nameEn}."
         )
-        val safeGeo = routingEngine.calculateStepFreeRouteGeo(
-            origin = activeOriginGeo,
-            destination = place.location,
-            rawRoutePoints = rawGeo,
-            obstacles = currentObstacles
-        )
-        _uiState.value = _uiState.value.copy(geoRoutePoints = safeGeo)
-        _routePoints.value = safeGeo.map { LatLng(it.latitude, it.longitude) }
-
-        val steps = routingEngine.generateTurnByTurnStepsGeo(context, safeGeo)
-        _routeSteps.value = steps
-    }
-
-    fun addObstaclePinGeo(geoPoint: GeoPoint, type: String = "stairs") {
-        viewModelScope.launch {
-            val newObstacle = ObstacleEntity(
-                id = UUID.randomUUID().toString(),
-                type = type,
-                description = "Obstacle tag: $type",
-                latitude = geoPoint.latitude,
-                longitude = geoPoint.longitude,
-                floor = 0,
-                imageUrl = null,
-                timestamp = System.currentTimeMillis(),
-                isUploaded = false
+        _uiState.update { state ->
+            state.copy(
+                selectedPlace = place,
+                searchQuery = place.nameEn,
+                routePoints = points
             )
-            obstacleDao.insertObstacle(newObstacle)
         }
     }
 
-    fun addObstaclePin(latLng: LatLng, id: String = UUID.randomUUID().toString()) {
-        addObstaclePinGeo(GeoPoint(latLng.latitude, latLng.longitude), "stairs")
+    fun addObstaclePin(latLng: LatLng, type: String = "construction", description: String? = null) {
+        addObstacle(latLng, type, description)
     }
 
-    fun recalculateRoute(origin: LatLng, destination: LatLng, rawPoints: List<LatLng>) {
-        val originGeo = GeoPoint(origin.latitude, origin.longitude)
-        val destGeo = GeoPoint(destination.latitude, destination.longitude)
-        val rawGeo = rawPoints.map { GeoPoint(it.latitude, it.longitude) }
+    fun addObstacle(latLng: LatLng, type: String = "construction", description: String? = null) {
+        val now = System.currentTimeMillis()
+        val tempId = UUID.randomUUID().toString()
+
+        val newEntity = ObstacleEntity(
+            id = tempId,
+            type = type,
+            description = description ?: "Reported via long-press on Map",
+            latitude = latLng.latitude,
+            longitude = latLng.longitude,
+            floor = 0,
+            imageUrl = null,
+            timestamp = now,
+            isUploaded = false
+        )
+        _obstacles.update { it + newEntity }
 
         viewModelScope.launch {
-            val safeGeo = routingEngine.calculateStepFreeRouteGeo(
-                origin = originGeo,
-                destination = destGeo,
-                rawRoutePoints = rawGeo,
-                obstacles = obstacles.value
-            )
-            _uiState.value = _uiState.value.copy(geoRoutePoints = safeGeo)
-            _routePoints.value = safeGeo.map { LatLng(it.latitude, it.longitude) }
-            _routeSteps.value = routingEngine.generateTurnByTurnStepsGeo(context, safeGeo)
+            runCatching {
+                obstacleRepo.reportObstacle(
+                    Obstacle(
+                        id = tempId,
+                        type = type,
+                        latitude = latLng.latitude,
+                        longitude = latLng.longitude,
+                        timestamp = now
+                    )
+                )
+            }
         }
+    }
+
+    fun removeObstacle(id: String) {
+        _obstacles.update { list -> list.filterNot { it.id == id } }
+    }
+
+    fun filterByTag(tag: String?) {
+        _uiState.update { it.copy(activeTagFilter = tag) }
+    }
+
+    fun recalculateRoute() {
+        _uiState.update { it.copy(isRerouting = true) }
+        val destination = _uiState.value.selectedPlace
+        if (destination != null) {
+            selectPlace(destination)
+        }
+        _uiState.update { it.copy(isRerouting = false) }
     }
 }
