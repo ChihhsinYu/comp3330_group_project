@@ -13,9 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.example.myapplication.R
 import java.io.File
 
 @Composable
@@ -55,6 +59,8 @@ fun CameraCaptureScreen(onPhotoCaptured: (Uri) -> Unit) {
         }
     }
 
+    val captureLabel = stringResource(R.string.btn_capture)
+
     Box(Modifier.fillMaxSize()) {
         if (hasCameraPermission) {
             AndroidView({ previewView }, Modifier.fillMaxSize())
@@ -74,15 +80,20 @@ fun CameraCaptureScreen(onPhotoCaptured: (Uri) -> Unit) {
                         }
                     )
                 },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp)
-            ) { Text("Capture") }
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(24.dp)
+                    .semantics { contentDescription = captureLabel }
+            ) {
+                Text(captureLabel)
+            }
         } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Camera permission is required to capture obstacle photos.")
+                Text(stringResource(R.string.camera_permission_required))
             }
         }
     }
