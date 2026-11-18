@@ -4,6 +4,7 @@
     <string name="btn_map">地圖</string>
     <string name="btn_obstacle">障礙物</string>
     <string name="btn_sos">求助</string>
+    <string name="btn_capture">拍攝</string>
 
     <string name="recalculate_route">重新計算路線</string>
     <string name="obstacle_reported">使用者記錄障礙物</string>
