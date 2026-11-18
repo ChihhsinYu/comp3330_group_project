@@ -26,13 +26,14 @@ import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.google.android.gms.maps.model.LatLng
 import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.util.Locale
+import com.example.myapplication.BuildConfig
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 
 @Composable
 fun MapScreen(
@@ -100,7 +101,16 @@ fun MapScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 MapView(ctx).apply {
-                    setTileSource(TileSourceFactory.MAPNIK)
+                    setTileSource(
+                        XYTileSource(
+                            "MapTiler",
+                            0,                              // min zoom
+                            20,                             // max zoom
+                            256,                            // tile size in px
+                            ".png",                         // extension
+                            arrayOf("https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${com.example.myapplication.BuildConfig.MAPTILER_KEY}")
+                        )
+                    )
                     setMultiTouchControls(true)
                     isTilesScaledToDpi = true
                     controller.setZoom(16.5)

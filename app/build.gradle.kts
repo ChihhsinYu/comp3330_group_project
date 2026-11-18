@@ -27,6 +27,12 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        buildConfigField(
+            "String",
+            "MAPTILER_KEY",
+            "\"${project.findProperty("MAPTILER_KEY") ?: ""}\""
+        )
     }
 
     buildTypes {
@@ -53,6 +59,7 @@ android {
     // Enabled Jetpack Compose for map overlays and accessible UI development
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

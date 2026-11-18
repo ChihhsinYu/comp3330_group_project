@@ -22,10 +22,15 @@ class MapNavigationFragment : Fragment() {
         ViewModelProvider(this)[MapViewModel::class.java]
     }
 
-    // Narrates route steps and plays haptic alerts as the user walks
     private val walkingGuidanceViewModel: WalkingGuidanceViewModel by lazy {
         ViewModelProvider(this)[WalkingGuidanceViewModel::class.java]
     }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        org.osmdroid.config.Configuration.getInstance().userAgentValue = requireContext().packageName
+        super.onCreate(savedInstanceState)
+    }
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
