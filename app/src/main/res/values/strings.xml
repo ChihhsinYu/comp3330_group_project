@@ -10,6 +10,7 @@
     <string name="reported_via_map">Reported via long-press on Map</string>
     <string name="lang_cantonese">廣東話</string>
     <string name="lang_english">English</string>
+    <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
 
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">Head towards destination</string>
@@ -26,9 +27,10 @@
     <string name="perm_location_title">Location Permission / 位置權限</string>
     <string name="perm_location_desc">NAV EASE needs your location to guide you along step-free Hong Kong routes.\n\nNAV EASE 需要存取您的位置以提供無障礙路線導航。請選擇「精確 (Precise)」及「使用應用程式時 (While using the app)」。</string>
 
-    <string name="perm_continue_btn">Continue / 繼續</string>
+    <string name="perm_notif_title">Notifications / 通知權限</string>
+    <string name="perm_notif_desc">NAV EASE sends urgent obstacle and SOS alerts while you walk.\n\nNAV EASE 會在您步行時發送緊急障礙物及求助提示。請在最後一頁點擊「允許 (Allow)」。</string>
 
-    <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
+    <string name="perm_continue_btn">Continue / 繼續</string>
 
     <!-- Alerts & SOS Screen -->
     <string name="sos_title">Alerts &amp; SOS</string>
@@ -38,4 +40,8 @@
     <string name="sos_mode_both">Both</string>
     <string name="sos_emergency_contact_hint">Emergency contact number</string>
     <string name="sos_button_label">SOS</string>
+    <string name="sos_getting_location">Getting your location…</string>
+    <string name="sos_sms_opened">SMS app opened with your location. Review and send.</string>
+    <string name="sos_contact_cd">Emergency contact phone number input</string>
+    <string name="sos_button_cd">Send SOS message with my current location</string>
 </resources>
