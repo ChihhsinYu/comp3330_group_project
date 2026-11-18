@@ -7,6 +7,7 @@ import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
+import com.example.myapplication.util.RouteStep
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,8 +38,8 @@ class MapViewModel @Inject constructor(
     private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
     val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
 
-    private val _routeSteps = MutableStateFlow<List<String>>(emptyList())
-    val routeSteps: StateFlow<List<String>> = _routeSteps.asStateFlow()
+    private val _routeSteps = MutableStateFlow<List<RouteStep>>(emptyList())
+    val routeSteps: StateFlow<List<RouteStep>> = _routeSteps.asStateFlow()
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
@@ -92,9 +93,24 @@ class MapViewModel @Inject constructor(
 
         _routePoints.value = points
         _routeSteps.value = listOf(
-            "Start step-free navigation from Central MTR to ${place.nameEn}.",
-            "Accessibility info: ${place.accessibilityNoteEn}",
-            "Arrived at ${place.nameEn}."
+            RouteStep(
+                instruction = "Start step-free navigation from Central MTR to ${place.nameEn}.",
+                location = startPoint,
+                distanceMeters = 40.0,
+                isStepFree = true
+            ),
+            RouteStep(
+                instruction = "Accessibility info: ${place.accessibilityNoteEn}",
+                location = midPoint,
+                distanceMeters = 40.0,
+                isStepFree = true
+            ),
+            RouteStep(
+                instruction = "Arrived at ${place.nameEn}.",
+                location = endPoint,
+                distanceMeters = 0.0,
+                isStepFree = true
+            )
         )
         _uiState.update { state ->
             state.copy(
