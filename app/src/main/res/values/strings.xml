@@ -4,6 +4,7 @@
     <string name="btn_map">MAP</string>
     <string name="btn_obstacle">OBSTACLE</string>
     <string name="btn_sos">SOS</string>
+    <string name="btn_capture">Capture</string>
 
     <string name="recalculate_route">Recalculate Route</string>
     <string name="obstacle_reported">User Recorded Obstacle</string>
