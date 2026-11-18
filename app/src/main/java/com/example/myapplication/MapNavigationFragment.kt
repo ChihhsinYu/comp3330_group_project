@@ -10,10 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.example.myapplication.ui.map.MapViewModel
 import com.example.myapplication.ui.screens.MapScreen
-import com.example.myapplication.ui.screens.MapViewModel
 import com.example.myapplication.voice.WalkingGuidanceViewModel
-import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -23,7 +22,7 @@ class MapNavigationFragment : Fragment() {
         ViewModelProvider(this)[MapViewModel::class.java]
     }
 
-    // Narrates route steps and plays haptic alerts as the user walks (Navya's module)
+    // Narrates route steps and plays haptic alerts as the user walks
     private val walkingGuidanceViewModel: WalkingGuidanceViewModel by lazy {
         ViewModelProvider(this)[WalkingGuidanceViewModel::class.java]
     }
@@ -50,15 +49,7 @@ class MapNavigationFragment : Fragment() {
                         viewModel.addObstaclePin(latLng)
                     },
                     onRerouteRequested = {
-                        viewModel.recalculateRoute(
-                            origin = LatLng(22.2819, 114.1581),
-                            destination = LatLng(22.2850, 114.1600),
-                            rawPoints = listOf(
-                                LatLng(22.2819, 114.1581),
-                                LatLng(22.2830, 114.1590),
-                                LatLng(22.2850, 114.1600)
-                            )
-                        )
+                        viewModel.recalculateRoute()
                     }
                 )
             }
