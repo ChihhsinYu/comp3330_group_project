@@ -5,10 +5,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.myapplication.R
 
 @Composable
 fun ReportScreen(
@@ -31,36 +33,43 @@ fun ReportScreen(
         return
     }
 
+    val confirmTitle = stringResource(R.string.report_confirm_title)
+    val submitLabel = stringResource(R.string.report_submit)
+
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = "Confirm Obstacle Tags",
+            text = confirmTitle,
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { contentDescription = "Confirm Obstacle Tags screen title" }
+            modifier = Modifier.semantics { contentDescription = confirmTitle }
         )
 
         if (state.scoutBadgeTitle.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
+            val pointsText = stringResource(
+                R.string.report_scout_points,
+                state.scoutBadgeTitle,
+                state.scoutPoints
+            )
             Text(
-                text = "${state.scoutBadgeTitle} · ${state.scoutPoints} Scout Points",
+                text = pointsText,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics {
-                    contentDescription = "User level: ${state.scoutBadgeTitle}, ${state.scoutPoints} Scout Points"
-                }
+                modifier = Modifier.semantics { contentDescription = pointsText }
             )
         }
 
         if (state.isAnalyzing) {
+            val analysingText = stringResource(R.string.report_analysing)
             Spacer(Modifier.height(12.dp))
             CircularProgressIndicator(
-                modifier = Modifier.semantics { contentDescription = "Analyzing image with ML Kit" }
+                modifier = Modifier.semantics { contentDescription = analysingText }
             )
-            Text("Analysing with ML Kit…")
+            Text(analysingText)
         }
 
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Suggested tags (tap to toggle)",
+            text = stringResource(R.string.report_suggested_tags),
             style = MaterialTheme.typography.titleMedium
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -72,7 +81,7 @@ fun ReportScreen(
                     onClick = { viewModel.toggleTag(tag) },
                     label = { Text(tag) },
                     modifier = Modifier.semantics {
-                        contentDescription = "Tag $tag, " + if (isSelected) "selected" else "not selected"
+                        contentDescription = "$tag, " + if (isSelected) "selected" else "not selected"
                     }
                 )
             }
@@ -80,19 +89,23 @@ fun ReportScreen(
 
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Severity",
+            text = stringResource(R.string.report_severity),
             style = MaterialTheme.typography.titleMedium
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("blocks_route", "passable_with_difficulty").forEach { sev ->
                 val isSelected = state.severity == sev
-                val labelText = sev.replace("_", " ")
+                val labelText = when (sev) {
+                    "blocks_route" -> stringResource(R.string.report_sev_blocks)
+                    "passable_with_difficulty" -> stringResource(R.string.report_sev_passable)
+                    else -> sev.replace("_", " ")
+                }
                 FilterChip(
                     selected = isSelected,
                     onClick = { viewModel.setSeverity(sev) },
                     label = { Text(labelText) },
                     modifier = Modifier.semantics {
-                        contentDescription = "Severity option $labelText, " + if (isSelected) "selected" else "not selected"
+                        contentDescription = "$labelText, " + if (isSelected) "selected" else "not selected"
                     }
                 )
             }
@@ -103,7 +116,7 @@ fun ReportScreen(
             Text(
                 text = it,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.semantics { contentDescription = "Error message: $it" }
+                modifier = Modifier.semantics { contentDescription = it }
             )
         }
 
@@ -114,9 +127,12 @@ fun ReportScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Submit obstacle report" }
+                .semantics { contentDescription = submitLabel }
         ) {
-            Text(if (state.isSubmitting) "Submitting…" else "Submit Report")
+            Text(
+                if (state.isSubmitting) stringResource(R.string.report_submitting)
+                else submitLabel
+            )
         }
     }
 }
