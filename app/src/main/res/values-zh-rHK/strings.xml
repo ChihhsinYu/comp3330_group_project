@@ -45,4 +45,16 @@
     <string name="sos_sms_opened">已開啟短訊並附上您的位置，請確認並發送。</string>
     <string name="sos_contact_cd">輸入緊急聯絡人電話號碼</string>
     <string name="sos_button_cd">發送包含目前位置的緊急求助短訊</string>
+
+    <!-- Obstacle Report & Camera Capture Screens -->
+    <string name="camera_permission_required">需要相機權限才能拍攝障礙物照片。</string>
+    <string name="report_confirm_title">確認障礙物標籤</string>
+    <string name="report_scout_points">%1$s · %2$d 探路積分</string>
+    <string name="report_analysing">正在使用 AI 分析影像…</string>
+    <string name="report_suggested_tags">建議標籤（點擊選擇）</string>
+    <string name="report_severity">嚴重程度</string>
+    <string name="report_sev_blocks">完全阻礙路線</string>
+    <string name="report_sev_passable">勉強可以通過</string>
+    <string name="report_submit">提交舉報</string>
+    <string name="report_submitting">正在提交…</string>
 </resources>
