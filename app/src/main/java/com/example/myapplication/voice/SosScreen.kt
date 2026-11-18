@@ -18,12 +18,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.R
 
 @Composable
 fun SosScreen(
@@ -33,6 +35,9 @@ fun SosScreen(
     onSosClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val contactCd = stringResource(R.string.sos_contact_cd)
+    val sosButtonCd = stringResource(R.string.sos_button_cd)
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -40,12 +45,12 @@ fun SosScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         Text(
-            text = "Alerts & SOS",
+            text = stringResource(R.string.sos_title),
             style = MaterialTheme.typography.headlineSmall
         )
 
         Text(
-            text = "Alert mode",
+            text = stringResource(R.string.sos_alert_mode),
             style = MaterialTheme.typography.titleMedium
         )
         AlertModeSelector(
@@ -56,12 +61,12 @@ fun SosScreen(
         OutlinedTextField(
             value = uiState.contact,
             onValueChange = onContactChanged,
-            label = { Text("Emergency contact number") },
+            label = { Text(stringResource(R.string.sos_emergency_contact_hint)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Emergency contact phone number input" }
+                .semantics { contentDescription = contactCd }
         )
 
         Button(
@@ -71,10 +76,10 @@ fun SosScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 96.dp)
-                .semantics { contentDescription = "Send SOS message with my current location" }
+                .semantics { contentDescription = sosButtonCd }
         ) {
             Text(
-                text = "SOS",
+                text = stringResource(R.string.sos_button_label),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -90,10 +95,10 @@ fun SosScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                Text("Getting your location…")
+                Text(stringResource(R.string.sos_getting_location))
             }
             SosStatus.Sent -> Text(
-                text = "SMS app opened with your location. Review and send.",
+                text = stringResource(R.string.sos_sms_opened),
                 color = MaterialTheme.colorScheme.primary
             )
             SosStatus.Idle -> {}
