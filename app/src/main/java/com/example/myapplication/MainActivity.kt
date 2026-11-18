@@ -18,7 +18,6 @@ import androidx.fragment.app.Fragment
 import com.example.myapplication.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
 
-
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
@@ -31,12 +30,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-
-        // 3. Inflate layout AFTER setting the user agent
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // Request runtime permissions
+        // Check runtime permissions and show bilingual explanation first
         val permissions = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -50,7 +47,7 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         if (missingPermissions.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 101)
+            showBilingualPermissionPrePrompt(missingPermissions.toTypedArray())
         }
 
         // Apply system window insets for top title bar
@@ -95,6 +92,21 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
             showLanguageDialog()
         }
+    }
+
+    private fun showBilingualPermissionPrePrompt(permissionsToRequest: Array<String>) {
+        val title = "${getString(R.string.perm_camera_title)}\n& ${getString(R.string.perm_location_title)}"
+        val message = "${getString(R.string.perm_camera_desc)}\n\n────────────────────\n\n${getString(R.string.perm_location_desc)}"
+
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton(getString(R.string.perm_continue_btn)) { dialog, _ ->
+                dialog.dismiss()
+                ActivityCompat.requestPermissions(this, permissionsToRequest, 101)
+            }
+            .show()
     }
 
     private fun showLanguageDialog() {
