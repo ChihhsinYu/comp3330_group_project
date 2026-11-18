@@ -121,6 +121,7 @@ fun MapScreen(
                     android.util.Log.d("NavEaseTile", "Tile URL: https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${BuildConfig.MAPTILER_KEY}")
                     android.util.Log.d("NavEaseTile", "Key length: ${BuildConfig.MAPTILER_KEY.length}")
                     android.util.Log.d("NavEaseTile", "UA: ${org.osmdroid.config.Configuration.getInstance().userAgentValue}")
+                    android.util.Log.d("NavEaseTile", "Active tile source: ${tileProvider.tileSource.name()}")
 
                     // Long press map listener to drop accessibility obstacle/feature pin
                     val eventsOverlay = MapEventsOverlay(object : MapEventsReceiver {

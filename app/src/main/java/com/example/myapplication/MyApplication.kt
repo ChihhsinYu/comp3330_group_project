@@ -12,13 +12,18 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // 1. Load osmdroid configuration using PreferenceManager
+        // 1. Load osmdroid configuration (must run before any MapView)
         val ctx = applicationContext
-        Configuration.getInstance().load(ctx, PreferenceManager.getDefaultSharedPreferences(ctx))
+        Configuration.getInstance().load(
+            ctx,
+            PreferenceManager.getDefaultSharedPreferences(ctx)
+        )
 
         // 2. Set explicit unique User-Agent complying with OSM Tile Usage Policy
         Configuration.getInstance().userAgentValue = "NavEase/1.0 (tvesha@connect.hku.hk)"
 
+        // 3. Firebase anonymous auth
+        FirebaseApp.initializeApp(this)
         if (FirebaseApp.getApps(this).isNotEmpty()) {
             val auth = FirebaseAuth.getInstance()
             if (auth.currentUser == null) {
