@@ -43,6 +43,9 @@ import java.util.Locale
 fun MapScreen(
     obstacles: List<ObstacleEntity>,
     routePoints: List<GeoPoint>,
+    activeFilters: Set<String> = emptySet(),
+    onPlaceSelected: (HkPlace) -> Unit = {},
+    onToggleFilter: (String) -> Unit = {},
     onAddObstacle: (GeoPoint) -> Unit,
     onRerouteRequested: () -> Unit,
     modifier: Modifier = Modifier
@@ -102,6 +105,47 @@ fun MapScreen(
     val droppedPinSpeech = stringResource(R.string.map_speak_dropped_pin)
     val reroutingSpeech = stringResource(R.string.map_speak_rerouting)
 
+    fun rebuildRouteSteps(place: HkPlace?, filters: Set<String>) {
+        val steps = mutableListOf<String>()
+        if (filters.isNotEmpty()) {
+            val filterNames = filters.joinToString(", ") { localizedMapTag(context, it) }
+            steps.add(context.getString(R.string.map_filter_active_guidance, filterNames))
+            if ("stairs" in filters) {
+                steps.add(context.getString(R.string.map_filter_avoid_stairs))
+            }
+            if ("ramp" in filters || "wheelchair_access" in filters) {
+                steps.add(context.getString(R.string.map_filter_prefer_ramp))
+            }
+            if ("elevator" in filters) {
+                steps.add(context.getString(R.string.map_filter_prefer_elevator))
+            }
+        }
+
+        if (place != null) {
+            val displayName = if (isCantonese && place.nameZh.isNotBlank()) place.nameZh else place.nameEn
+            steps.add(context.getString(R.string.map_step_start, displayName))
+            steps.add(context.getString(R.string.map_step_tactile))
+            steps.add(context.getString(R.string.map_step_access_info, place.accessibilityNoteEn))
+            steps.add(context.getString(R.string.map_step_arrived, displayName))
+        }
+        activeRouteSteps = steps
+    }
+
+    LaunchedEffect(selectedPlace, activeFilters) {
+        rebuildRouteSteps(selectedPlace, activeFilters)
+    }
+
+    fun handleFilterClick(tag: String) {
+        val predictedFilters = if (tag in activeFilters) activeFilters - tag else activeFilters + tag
+        onToggleFilter(tag)
+        if (predictedFilters.isEmpty()) {
+            speakForBlind(context.getString(R.string.map_filter_cleared_speech))
+        } else {
+            val filterNames = predictedFilters.joinToString(", ") { localizedMapTag(context, it) }
+            speakForBlind(context.getString(R.string.map_filter_recalculated_speech, filterNames))
+        }
+    }
+
     fun performSearch(query: String) {
         searchQuery = query
         searchResults = HongKongLocationSearchEngine.searchPlaces(query)
@@ -113,13 +157,19 @@ fun MapScreen(
         searchQuery = displayName
         val note = place.accessibilityNoteEn
         speakForBlind(context.getString(R.string.map_speak_selected_dest, displayName, note))
-        activeRouteSteps = listOf(
-            context.getString(R.string.map_step_start, displayName),
-            context.getString(R.string.map_step_tactile),
-            context.getString(R.string.map_step_access_info, note),
-            context.getString(R.string.map_step_arrived, displayName)
-        )
-        onRerouteRequested()
+        onPlaceSelected(place)
+        rebuildRouteSteps(place, activeFilters)
+    }
+
+    val visibleObstacles = remember(obstacles, activeFilters) {
+        if (activeFilters.isEmpty()) {
+            obstacles
+        } else {
+            obstacles.filter { obs ->
+                val normalized = obs.type.lowercase().trim()
+                activeFilters.any { filter -> normalized.contains(filter) || filter.contains(normalized) }
+            }
+        }
     }
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -153,9 +203,13 @@ fun MapScreen(
             update = { mapView ->
                 mapView.onResume()
                 val map = mapRef ?: return@AndroidView
-                val style = styleRef ?: return@AndroidView
+                if (styleRef == null) return@AndroidView
 
-                val points: List<MapLibreLatLng> = if (selectedPlace != null) {
+                map.clear()
+
+                val points: List<MapLibreLatLng> = if (routePoints.size >= 2) {
+                    routePoints.map { MapLibreLatLng(it.latitude, it.longitude) }
+                } else if (selectedPlace != null) {
                     val dest = selectedPlace!!.location
                     listOf(
                         MapLibreLatLng(22.2819, 114.1581),
@@ -166,19 +220,20 @@ fun MapScreen(
                         MapLibreLatLng(dest.latitude, dest.longitude)
                     )
                 } else {
-                    routePoints.map { MapLibreLatLng(it.latitude, it.longitude) }
+                    emptyList()
                 }
 
                 if (points.size >= 2) {
+                    val routeColor = if (activeFilters.isNotEmpty()) "#00897B" else "#0066CC"
                     map.addPolyline(
                         PolylineOptions()
                             .addAll(points)
-                            .color(AndroidColor.parseColor("#0066CC"))
-                            .width(6f)
+                            .color(AndroidColor.parseColor(routeColor))
+                            .width(7f)
                     )
                 }
 
-                obstacles.forEach { obstacle ->
+                visibleObstacles.forEach { obstacle ->
                     val markerTitle = localizedMapTag(context, obstacle.type)
                     map.addMarker(
                         MarkerOptions()
@@ -253,9 +308,14 @@ fun MapScreen(
                 val tags = listOf("stairs", "ramp", "elevator", "wheelchair_access", "construction")
                 items(tags) { tag ->
                     val label = localizedMapTagComposable(tag)
-                    val filterSpeech = stringResource(R.string.map_speak_filtering, label)
-                    AssistChip(
-                        onClick = { speakForBlind(filterSpeech) },
+                    val isSelected = tag in activeFilters
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { handleFilterClick(tag) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(label) }
                     )
                 }
@@ -288,6 +348,7 @@ fun MapScreen(
             FloatingActionButton(
                 onClick = {
                     onRerouteRequested()
+                    rebuildRouteSteps(selectedPlace, activeFilters)
                     speakForBlind(reroutingSpeech)
                 },
                 modifier = Modifier.align(Alignment.End)
