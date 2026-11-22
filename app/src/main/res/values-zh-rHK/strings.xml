@@ -99,4 +99,14 @@
     <string name="map_filter_prefer_elevator">優先途經港鐵及行人天橋無障礙升降機。</string>
     <string name="map_filter_recalculated_speech">已根據「%1$s」重新計算路線。</string>
     <string name="map_filter_cleared_speech">已清除篩選，顯示所有無障礙路線。</string>
+
+    <!-- AR Obstacle Scanner Overlay -->
+    <string name="ar_hud_title">AR 無障礙環境掃描器</string>
+    <string name="ar_hud_scanning">正在掃描路面及坡度…</string>
+    <string name="ar_hud_slope_label">坡度：%1$s°（%2$s）</string>
+    <string name="ar_hud_slope_flat">平緩／適合輪椅</string>
+    <string name="ar_hud_slope_steep">陡峭／樓梯風險</string>
+    <string name="ar_hud_distance_label">預計距離：約 %1$s 米</string>
+    <string name="ar_hud_hint">請將障礙物對準框內，然後按拍攝</string>
+    <string name="ar_capture_btn">拍攝障礙物</string>
 </resources>
