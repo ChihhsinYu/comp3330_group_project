@@ -2,6 +2,9 @@ package com.example.myapplication.domain
 
 import android.content.Context
 import android.content.SharedPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 enum class ScoutBadge(val title: String, val minPoints: Int) {
     EXPLORER("Accessibility Scout (Level 1)", 0),
@@ -9,7 +12,8 @@ enum class ScoutBadge(val title: String, val minPoints: Int) {
     CHAMPION("Accessibility Champion (Level 3)", 150)
 }
 
-class UserScoutManager(context: Context) {
+@Singleton
+class UserScoutManager @Inject constructor(@ApplicationContext context: Context) {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences("navease_scout_prefs", Context.MODE_PRIVATE)
