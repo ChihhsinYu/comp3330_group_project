@@ -15,9 +15,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
 import com.example.myapplication.util.LocaleHelper
 import java.util.Locale
@@ -95,10 +95,11 @@ fun SettingsScreen(
                 ) {
                     AlertMode.entries.forEach { mode ->
                         val label = when (mode.name) {
-                            "VOICE" -> "Voice"
-                            "VIBRATION" -> "Vibration"
+                            "VOICE_ONLY", "VOICE" -> "Voice"
+                            "VIBRATION_ONLY", "VIBRATION" -> "Vibration"
                             "BOTH" -> "Both"
-                            else -> mode.name
+                            else -> mode.name.replace("_ONLY", "").lowercase()
+                                .replaceFirstChar { it.uppercase() }
                         }
                         SettingsPillButton(
                             label = label,
@@ -240,8 +241,15 @@ private fun SettingsPillButton(
         ),
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         shape = RoundedCornerShape(24.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
         modifier = modifier.heightIn(min = 48.dp)
     ) {
-        Text(text = label, fontWeight = FontWeight.Medium)
+        Text(
+            text = label,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
