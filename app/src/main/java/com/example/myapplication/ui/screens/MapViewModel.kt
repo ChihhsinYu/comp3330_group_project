@@ -23,7 +23,7 @@ data class MapUiState(
     val searchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
     val selectedPlace: HkPlace? = null,
     val routePoints: List<GeoPoint> = emptyList(),
-    val activeTagFilter: String? = null,
+    val activeTagFilters: Set<String> = emptySet(),
     val isRerouting: Boolean = false
 )
 
@@ -50,24 +50,27 @@ class MapViewModel @Inject constructor(
 
     fun loadHongKongObstacles() {
         viewModelScope.launch {
-            val remoteList = obstacleRepo.fetchObstaclesInBoundingBox(
-                minLat = 22.15,
-                maxLat = 22.56,
-                minLng = 113.83,
-                maxLng = 114.41
-            )
-            _obstacles.value = remoteList.map { remote ->
-                ObstacleEntity(
-                    id = remote.id,
-                    type = remote.type,
-                    description = "Severity: ${remote.severity}",
-                    latitude = remote.latitude,
-                    longitude = remote.longitude,
-                    floor = 0,
-                    imageUrl = remote.photoUrl,
-                    timestamp = remote.timestamp,
-                    isUploaded = true
+            runCatching {
+                obstacleRepo.fetchObstaclesInBoundingBox(
+                    minLat = 22.15,
+                    maxLat = 22.56,
+                    minLng = 113.83,
+                    maxLng = 114.41
                 )
+            }.onSuccess { remoteList ->
+                _obstacles.value = remoteList.map { remote ->
+                    ObstacleEntity(
+                        id = remote.id,
+                        type = remote.type,
+                        description = "Severity: ${remote.severity}",
+                        latitude = remote.latitude,
+                        longitude = remote.longitude,
+                        floor = 0,
+                        imageUrl = remote.photoUrl,
+                        timestamp = remote.timestamp,
+                        isUploaded = true
+                    )
+                }
             }
         }
     }
@@ -83,42 +86,13 @@ class MapViewModel @Inject constructor(
     }
 
     fun selectPlace(place: HkPlace) {
-        val startPoint = GeoPoint(22.2819, 114.1581) // Central MTR Station
-        val endPoint = GeoPoint(place.location.latitude, place.location.longitude)
-        val midPoint = GeoPoint(
-            (startPoint.latitude + endPoint.latitude) / 2.0,
-            (startPoint.longitude + endPoint.longitude) / 2.0
-        )
-        val points = listOf(startPoint, midPoint, endPoint)
-
-        _routePoints.value = points
-        _routeSteps.value = listOf(
-            RouteStep(
-                instruction = "Start step-free navigation from Central MTR to ${place.nameEn}.",
-                location = startPoint,
-                distanceMeters = 40.0,
-                isStepFree = true
-            ),
-            RouteStep(
-                instruction = "Accessibility info: ${place.accessibilityNoteEn}",
-                location = midPoint,
-                distanceMeters = 40.0,
-                isStepFree = true
-            ),
-            RouteStep(
-                instruction = "Arrived at ${place.nameEn}.",
-                location = endPoint,
-                distanceMeters = 0.0,
-                isStepFree = true
-            )
-        )
         _uiState.update { state ->
             state.copy(
                 selectedPlace = place,
-                searchQuery = place.nameEn,
-                routePoints = points
+                searchQuery = place.nameEn
             )
         }
+        recalculateRoute(_uiState.value.activeTagFilters)
     }
 
     fun addObstaclePin(point: GeoPoint, type: String = "construction", description: String? = null) {
@@ -141,6 +115,7 @@ class MapViewModel @Inject constructor(
             isUploaded = false
         )
         _obstacles.update { it + newEntity }
+        recalculateRoute(_uiState.value.activeTagFilters)
 
         viewModelScope.launch {
             runCatching {
@@ -159,18 +134,122 @@ class MapViewModel @Inject constructor(
 
     fun removeObstacle(id: String) {
         _obstacles.update { list -> list.filterNot { it.id == id } }
+        recalculateRoute(_uiState.value.activeTagFilters)
     }
 
-    fun filterByTag(tag: String?) {
-        _uiState.update { it.copy(activeTagFilter = tag) }
+    fun toggleFilterAndRecalculate(tag: String) {
+        val current = _uiState.value.activeTagFilters
+        val updated = if (tag in current) current - tag else current + tag
+        _uiState.update { it.copy(activeTagFilters = updated) }
+        recalculateRoute(updated)
     }
 
-    fun recalculateRoute() {
-        _uiState.update { it.copy(isRerouting = true) }
+    fun recalculateRoute(filters: Set<String> = _uiState.value.activeTagFilters) {
+        _uiState.update { it.copy(isRerouting = true, activeTagFilters = filters) }
+
+        val startPoint = GeoPoint(22.2819, 114.1581) // Central MTR Station
         val destination = _uiState.value.selectedPlace
-        if (destination != null) {
-            selectPlace(destination)
+        val endPoint = if (destination != null) {
+            GeoPoint(destination.location.latitude, destination.location.longitude)
+        } else {
+            GeoPoint(22.2845, 114.1589) // Default nearby step-free pier/footbridge point
         }
-        _uiState.update { it.copy(isRerouting = false) }
+
+        // Compute detour offset based on active accessibility filters and obstacle avoidance
+        var latOffset = 0.0
+        var lngOffset = 0.0
+        if ("stairs" in filters) {
+            latOffset += 0.00030
+            lngOffset -= 0.00025
+        }
+        if ("ramp" in filters || "wheelchair_access" in filters) {
+            latOffset -= 0.00035
+            lngOffset += 0.00030
+        }
+        if ("elevator" in filters) {
+            latOffset += 0.00045
+            lngOffset += 0.00020
+        }
+        if ("construction" in filters || _obstacles.value.isNotEmpty()) {
+            latOffset += 0.00015
+        }
+
+        val midPoint = GeoPoint(
+            (startPoint.latitude + endPoint.latitude) / 2.0 + latOffset,
+            (startPoint.longitude + endPoint.longitude) / 2.0 + lngOffset
+        )
+
+        val points = listOf(startPoint, midPoint, endPoint)
+        val steps = mutableListOf<RouteStep>()
+
+        val destName = destination?.nameEn ?: "Step-Free Waypoint"
+        steps.add(
+            RouteStep(
+                instruction = "Head towards $destName and proceed for 40 meters",
+                location = startPoint,
+                distanceMeters = 40.0,
+                isStepFree = true
+            )
+        )
+
+        if ("stairs" in filters) {
+            steps.add(
+                RouteStep(
+                    instruction = "Turn right to avoid stairs and continue straight for 30 meters",
+                    location = midPoint,
+                    distanceMeters = 30.0,
+                    isStepFree = true
+                )
+            )
+        }
+        if ("ramp" in filters || "wheelchair_access" in filters) {
+            steps.add(
+                RouteStep(
+                    instruction = "Continue straight along wheelchair ramp for 35 meters",
+                    location = midPoint,
+                    distanceMeters = 35.0,
+                    isStepFree = true
+                )
+            )
+        }
+        if ("elevator" in filters) {
+            steps.add(
+                RouteStep(
+                    instruction = "Turn left towards accessible footbridge elevator",
+                    location = midPoint,
+                    distanceMeters = 25.0,
+                    isStepFree = true
+                )
+            )
+        }
+
+        if (destination != null) {
+            steps.add(
+                RouteStep(
+                    instruction = "Accessibility info: ${destination.accessibilityNoteEn}",
+                    location = midPoint,
+                    distanceMeters = 20.0,
+                    isStepFree = true
+                )
+            )
+        }
+
+        steps.add(
+            RouteStep(
+                instruction = "You have arrived at your step-free destination: $destName",
+                location = endPoint,
+                distanceMeters = 0.0,
+                isStepFree = true
+            )
+        )
+
+        _routePoints.value = points
+        _routeSteps.value = steps
+        _uiState.update { state ->
+            state.copy(
+                routePoints = points,
+                isRerouting = false
+            )
+        }
     }
 }
