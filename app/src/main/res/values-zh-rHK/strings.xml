@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">NAV EASE</string>
     <string name="btn_setting">🌐 語言</string>
+    <string name="btn_open_settings">⚙️ 設定</string>
     <string name="btn_map">地圖</string>
     <string name="btn_obstacle">障礙物</string>
     <string name="btn_sos">求助</string>
@@ -11,7 +12,7 @@
     <string name="reported_via_map">透過地圖長按舉報</string>
     <string name="lang_cantonese">廣東話</string>
     <string name="lang_english">English</string>
-    <string name="welcome_to_use_app">歡迎使用\nNAV EASE</string>
+    <string name="welcome_to_use_app">無障礙導航\n人人可用</string>
 
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">向目的地前進</string>
@@ -35,16 +36,26 @@
 
     <!-- Alerts & SOS Screen -->
     <string name="sos_title">提示與緊急求助</string>
+    <string name="sos_explanation">如需協助，請輸入電話號碼並點擊「發送求助」—— 系統會開啟一個已附上您目前位置的短訊，您只需一鍵發送。點擊「儲存聯絡人」可將號碼保存供下次使用。</string>
     <string name="sos_alert_mode">提示模式</string>
     <string name="sos_mode_voice">語音</string>
     <string name="sos_mode_vibration">震動</string>
     <string name="sos_mode_both">兩者皆用</string>
     <string name="sos_emergency_contact_hint">緊急聯絡人電話號碼</string>
-    <string name="sos_button_label">緊急求助 (SOS)</string>
+    <string name="sos_button_label">發送求助</string>
+    <string name="sos_save_contact_label">儲存聯絡人</string>
+    <string name="sos_save_contact_cd">將此號碼儲存至緊急聯絡人名單</string>
+    <string name="sos_saved_contacts_label">已儲存的聯絡人</string>
+    <string name="sos_remove_contact_cd">從已儲存的聯絡人中移除 %1$s</string>
+    <string name="sos_contact_saved">聯絡人已儲存。</string>
     <string name="sos_getting_location">正在取得您的位置…</string>
     <string name="sos_sms_opened">已開啟短訊並附上您的位置，請確認並發送。</string>
     <string name="sos_contact_cd">輸入緊急聯絡人電話號碼</string>
     <string name="sos_button_cd">發送包含目前位置的緊急求助短訊</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">設定</string>
+    <string name="settings_alert_mode_description">選擇 NavEase 在步行導航期間如何提示您：語音指示、震動提示，或兩者皆用。</string>
 
     <!-- Obstacle Report & Camera Capture Screens -->
     <string name="camera_permission_required">需要相機權限才能拍攝障礙物照片。</string>

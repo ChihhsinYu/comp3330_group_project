@@ -14,12 +14,13 @@ sealed class SosStatus {
     data object Idle : SosStatus()
     data object Sending : SosStatus()
     data object Sent : SosStatus()
+    data object ContactSaved : SosStatus()
     data class Error(val message: String) : SosStatus()
 }
 
 data class SosUiState(
     val contact: String = "",
-    val alertMode: AlertMode = AlertMode.BOTH,
+    val savedContacts: List<String> = emptyList(),
     val status: SosStatus = SosStatus.Idle
 )
 
@@ -31,23 +32,40 @@ data class SosUiState(
  */
 class SosViewModel(
     private val contactStore: EmergencyContactStore,
-    private val locationTracker: LocationTracker,
-    private val alertModeSettings: AlertModeSettings
+    private val locationTracker: LocationTracker
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        SosUiState(contact = contactStore.getContact(), alertMode = alertModeSettings.getMode())
+        SosUiState(
+            contact = contactStore.getSelectedContact(),
+            savedContacts = contactStore.getSavedContacts()
+        )
     )
     val uiState: StateFlow<SosUiState> = _uiState.asStateFlow()
 
     fun onContactChanged(phoneNumber: String) {
-        contactStore.setContact(phoneNumber)
+        contactStore.setSelectedContact(phoneNumber)
         _uiState.update { it.copy(contact = phoneNumber) }
     }
 
-    fun onAlertModeSelected(mode: AlertMode) {
-        alertModeSettings.setMode(mode)
-        _uiState.update { it.copy(alertMode = mode) }
+    /** Picks an already-saved contact from the list below the buttons. */
+    fun onContactSelected(phoneNumber: String) {
+        onContactChanged(phoneNumber)
+    }
+
+    fun onSaveContact() {
+        val contact = _uiState.value.contact
+        if (contact.isBlank()) {
+            _uiState.update { it.copy(status = SosStatus.Error("Enter a number first to save it")) }
+            return
+        }
+        contactStore.addContact(contact)
+        _uiState.update { it.copy(savedContacts = contactStore.getSavedContacts(), status = SosStatus.ContactSaved) }
+    }
+
+    fun onRemoveContact(phoneNumber: String) {
+        contactStore.removeContact(phoneNumber)
+        _uiState.update { it.copy(savedContacts = contactStore.getSavedContacts()) }
     }
 
     fun sendSos(context: Context) {
@@ -78,8 +96,7 @@ class SosViewModelFactory(private val context: Context) : ViewModelProvider.Fact
         @Suppress("UNCHECKED_CAST")
         return SosViewModel(
             EmergencyContactStore(appContext),
-            LocationTracker(appContext),
-            AlertModeSettings(appContext)
+            LocationTracker(appContext)
         ) as T
     }
 }

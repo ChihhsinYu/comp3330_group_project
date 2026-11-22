@@ -9,24 +9,34 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.R
 
-/** 3-way picker for [AlertMode], used at the top of [SosScreen]. */
+/** 3-way picker for [AlertMode], used on the Settings screen. */
 @Composable
 fun AlertModeSelector(
     selected: AlertMode,
     onModeSelected: (AlertMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val voiceLabel = stringResource(R.string.sos_mode_voice)
+    val vibrationLabel = stringResource(R.string.sos_mode_vibration)
+    val bothLabel = stringResource(R.string.sos_mode_both)
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         AlertMode.entries.forEach { mode ->
             val isSelected = mode == selected
-            val label = mode.label()
+            val label = when (mode) {
+                AlertMode.VOICE_ONLY -> voiceLabel
+                AlertMode.VIBRATION_ONLY -> vibrationLabel
+                AlertMode.BOTH -> bothLabel
+            }
             val content = @Composable {
                 Text(label)
             }
@@ -44,10 +54,4 @@ fun AlertModeSelector(
             }
         }
     }
-}
-
-private fun AlertMode.label(): String = when (this) {
-    AlertMode.VOICE_ONLY -> "Voice"
-    AlertMode.VIBRATION_ONLY -> "Vibration"
-    AlertMode.BOTH -> "Both"
 }

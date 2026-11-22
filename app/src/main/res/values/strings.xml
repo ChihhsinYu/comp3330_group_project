@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">NAV EASE</string>
     <string name="btn_setting">🌐 LANGUAGE</string>
+    <string name="btn_open_settings">⚙️ SETTINGS</string>
     <string name="btn_map">MAP</string>
     <string name="btn_obstacle">OBSTACLE</string>
     <string name="btn_sos">SOS</string>
@@ -11,7 +12,7 @@
     <string name="reported_via_map">Reported via long-press on Map</string>
     <string name="lang_cantonese">廣東話</string>
     <string name="lang_english">English</string>
-    <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
+    <string name="welcome_to_use_app">ACCESSIBLE\nNAVIGATION\nFOR ALL</string>
 
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">Head towards destination</string>
@@ -35,16 +36,26 @@
 
     <!-- Alerts & SOS Screen -->
     <string name="sos_title">Alerts &amp; SOS</string>
+    <string name="sos_explanation">If you need help, enter a number and tap Send SOS — it opens a text message pre-filled with your current location so you can send it with one tap. Tap Save Contact to keep a number here for next time.</string>
     <string name="sos_alert_mode">Alert mode</string>
     <string name="sos_mode_voice">Voice</string>
     <string name="sos_mode_vibration">Vibration</string>
     <string name="sos_mode_both">Both</string>
     <string name="sos_emergency_contact_hint">Emergency contact number</string>
-    <string name="sos_button_label">SOS</string>
+    <string name="sos_button_label">Send SOS</string>
+    <string name="sos_save_contact_label">Save Contact</string>
+    <string name="sos_save_contact_cd">Save this number to your emergency contact list</string>
+    <string name="sos_saved_contacts_label">Saved contacts</string>
+    <string name="sos_remove_contact_cd">Remove %1$s from saved contacts</string>
+    <string name="sos_contact_saved">Contact saved.</string>
     <string name="sos_getting_location">Getting your location…</string>
     <string name="sos_sms_opened">SMS app opened with your location. Review and send.</string>
     <string name="sos_contact_cd">Emergency contact phone number input</string>
     <string name="sos_button_cd">Send SOS message with my current location</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_alert_mode_description">Choose how NavEase should get your attention during walking guidance: spoken directions, vibration patterns, or both.</string>
 
     <!-- Obstacle Report & Camera Capture Screens -->
     <string name="camera_permission_required">Camera permission is required to capture obstacle photos.</string>

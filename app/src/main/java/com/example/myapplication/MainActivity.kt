@@ -92,6 +92,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
             showLanguageDialog()
         }
+
+        // Top Settings Button Listener -> Opens alert mode (voice/vibration/both) settings
+        findViewById<Button>(R.id.btn_open_settings)?.setOnClickListener {
+            loadFragment(SettingsFragment())
+        }
     }
 
     private fun showBilingualPermissionPrePrompt(permissionsToRequest: Array<String>) {
