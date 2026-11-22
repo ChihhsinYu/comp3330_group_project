@@ -17,7 +17,20 @@
     <string name="map_stairs">樓梯</string>
     <string name="map_ramp">斜道</string>
     <string name="map_elevator">升降機</string>
+    <string name="map_wheelchair_access">輪椅通道</string>
+    <string name="map_search_hint">搜尋香港目的地</string>
+    <string name="map_search_cd">輸入香港目的地搜尋路線</string>
+    <string name="map_guidance_title">香港無障礙路線導航</string>
+    <string name="map_speak_selected_dest">已選擇目的地：%1$s。%2$s</string>
+    <string name="map_speak_dropped_pin">已標記新的障礙物位置。</string>
+    <string name="map_speak_filtering">正在篩選：%1$s</string>
+    <string name="map_speak_rerouting">正在重新計算無障礙路線。</string>
+    <string name="map_step_start">由中環港鐵站出發，無障礙前往%1$s。</string>
+    <string name="map_step_tactile">沿無障礙引路徑直行 40 米。</string>
+    <string name="map_step_access_info">無障礙設施資訊：%1$s</string>
+    <string name="map_step_arrived">已到達%1$s。</string>
     <string name="tts_cantonese_missing">此裝置未安裝廣東話語音數據。</string>
+    <string name="voice_obstacle_ahead">前方有障礙物：%1$s</string>
 
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">向目的地前進</string>
