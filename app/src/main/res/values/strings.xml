@@ -57,4 +57,17 @@
     <string name="report_sev_passable">Passable with difficulty</string>
     <string name="report_submit">Submit Report</string>
     <string name="report_submitting">Submitting…</string>
+
+    <!-- AI Obstacle Tags & Scout Badges -->
+    <string name="tag_stairs">Stairs</string>
+    <string name="tag_construction">Construction</string>
+    <string name="tag_narrow_path">Narrow Path</string>
+    <string name="tag_steep_slope">Steep Slope</string>
+    <string name="tag_uneven_ground">Uneven Ground</string>
+    <string name="scout_badge_default">Scout</string>
+    <string name="scout_badge_active">Active Scout</string>
+    <string name="report_retake">Retake Photo</string>
+    <string name="report_photo_preview_cd">Captured obstacle photo preview</string>
+    <string name="report_error_no_photo">Please add a photo</string>
+    <string name="report_error_analysis">Analysis failed: %1$s</string>
 </resources>
