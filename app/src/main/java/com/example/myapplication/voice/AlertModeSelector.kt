@@ -4,16 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.R
 
-/** 3-way picker for [AlertMode], used at the top of [SosScreen]. */
 @Composable
 fun AlertModeSelector(
     selected: AlertMode,
@@ -25,29 +28,33 @@ fun AlertModeSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         AlertMode.entries.forEach { mode ->
-            val isSelected = mode == selected
-            val label = mode.label()
-            val content = @Composable {
-                Text(label)
+            val label = when (mode) {
+                AlertMode.Voice -> stringResource(R.string.sos_mode_voice)
+                AlertMode.Vibration -> stringResource(R.string.sos_mode_vibration)
+                AlertMode.Both -> stringResource(R.string.sos_mode_both)
             }
-            val buttonModifier = Modifier
-                .weight(1f)
-                .heightIn(min = 56.dp)
-                .semantics {
-                    contentDescription = if (isSelected) "$label, selected" else label
-                }
+            val isSelected = selected == mode
 
-            if (isSelected) {
-                Button(onClick = { onModeSelected(mode) }, modifier = buttonModifier, content = { content() })
-            } else {
-                OutlinedButton(onClick = { onModeSelected(mode) }, modifier = buttonModifier, content = { content() })
-            }
+            FilterChip(
+                selected = isSelected,
+                onClick = { onModeSelected(mode) },
+                shape = androidx.compose.foundation.shape.CircleShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                label = {
+                    Text(
+                        text = label,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+                    .semantics { contentDescription = label }
+            )
         }
     }
-}
-
-private fun AlertMode.label(): String = when (this) {
-    AlertMode.VOICE_ONLY -> "Voice"
-    AlertMode.VIBRATION_ONLY -> "Vibration"
-    AlertMode.BOTH -> "Both"
 }
