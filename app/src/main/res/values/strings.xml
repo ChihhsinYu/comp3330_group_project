@@ -123,16 +123,25 @@
     <string name="auth_back">Back</string>
     <string name="auth_logging_in">Logging in…</string>
     <string name="auth_signing_up">Signing up…</string>
+    <string name="auth_continuing_as_guest">Continuing as guest.</string>
 
-    <!-- Demographic-based Default Settings -->
+    <!-- Accessibility Preferences (shown after Sign Up, and editable from Settings) -->
     <string name="demographic_title">Tell us about yourself</string>
     <string name="demographic_description">We\'ll set up some default accessibility settings for you. You can always change these later in Settings.</string>
     <string name="demographic_vision">I have a vision impairment</string>
     <string name="demographic_hearing">I have a hearing impairment</string>
     <string name="demographic_mobility">I have a mobility impairment</string>
     <string name="demographic_elderly">I am an elderly user</string>
-    <string name="demographic_none">None of these / Prefer not to say</string>
     <string name="demographic_continue">Continue</string>
+    <string name="demographic_save">Save Preferences</string>
+
+    <!-- Settings: Account Section -->
+    <string name="settings_account_section">Account</string>
+    <string name="settings_account_logged_in_as">Logged in as %1$s</string>
+    <string name="settings_account_guest">You\'re browsing as a guest.</string>
+    <string name="settings_account_edit_preferences">Edit Preferences</string>
+    <string name="settings_account_log_out">Log Out</string>
+    <string name="settings_account_log_in">Log In</string>
 
     <!-- AR Obstacle Scanner Overlay -->
     <string name="ar_hud_title">AR ACCESSIBILITY SCANNER</string>

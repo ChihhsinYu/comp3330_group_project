@@ -7,7 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.example.myapplication.auth.LoginFragment
+import com.example.myapplication.auth.PreferencesFragment
+import com.example.myapplication.auth.SignUpFragment
+import com.example.myapplication.auth.UserProfileStore
 
 class HomeFragment : Fragment() {
 
@@ -28,7 +33,29 @@ class HomeFragment : Fragment() {
         startFloatingAnimation(shapeSquare, -20f, 20f, 2500)
         startFloatingAnimation(shapePurple, -10f, 10f, 1800)
 
+        wireAuthButtons(view)
+
         return view
+    }
+
+    /**
+     * Login/Sign Up/Continue as Guest live permanently on this landing page (rather than a
+     * separate one-time screen) so a signed-in or guest user can always come back here --
+     * by tapping the NAVEASE title -- and log in or sign up again later.
+     */
+    private fun wireAuthButtons(view: View) {
+        view.findViewById<View>(R.id.btn_login)?.setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(LoginFragment())
+        }
+        view.findViewById<View>(R.id.btn_sign_up)?.setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(SignUpFragment())
+        }
+        view.findViewById<View>(R.id.btn_continue_as_guest)?.setOnClickListener {
+            val profileStore = UserProfileStore(requireContext())
+            profileStore.setGuest(true)
+            profileStore.setOnboardingComplete(true)
+            Toast.makeText(requireContext(), getString(R.string.auth_continuing_as_guest), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun localizeWelcomeText(root: View) {

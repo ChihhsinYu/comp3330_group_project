@@ -42,7 +42,7 @@ class LoginFragment : Fragment() {
                     LoginScreen(
                         status = status,
                         onLoginClick = { email, password -> viewModel.login(email, password) },
-                        onBackClick = { (activity as? MainActivity)?.navigateTo(WelcomeAuthFragment()) }
+                        onBackClick = { (activity as? MainActivity)?.navigateTo(HomeFragment()) }
                     )
                 }
             }

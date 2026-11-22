@@ -123,16 +123,25 @@
     <string name="auth_back">返回</string>
     <string name="auth_logging_in">登入中…</string>
     <string name="auth_signing_up">註冊中…</string>
+    <string name="auth_continuing_as_guest">正以訪客身份繼續。</string>
 
-    <!-- Demographic-based Default Settings -->
+    <!-- Accessibility Preferences (shown after Sign Up, and editable from Settings) -->
     <string name="demographic_title">請告訴我們多一點關於您</string>
     <string name="demographic_description">我們會為您設定預設的無障礙功能，您之後也可以隨時在設定中更改。</string>
     <string name="demographic_vision">我有視力障礙</string>
     <string name="demographic_hearing">我有聽力障礙</string>
     <string name="demographic_mobility">我有行動不便</string>
     <string name="demographic_elderly">我是長者用戶</string>
-    <string name="demographic_none">以上皆不是 / 不願透露</string>
     <string name="demographic_continue">繼續</string>
+    <string name="demographic_save">儲存偏好設定</string>
+
+    <!-- Settings: Account Section -->
+    <string name="settings_account_section">帳戶</string>
+    <string name="settings_account_logged_in_as">已登入：%1$s</string>
+    <string name="settings_account_guest">您正以訪客身份瀏覽。</string>
+    <string name="settings_account_edit_preferences">編輯偏好設定</string>
+    <string name="settings_account_log_out">登出</string>
+    <string name="settings_account_log_in">登入</string>
 
     <!-- AR Obstacle Scanner Overlay -->
     <string name="ar_hud_title">AR 無障礙環境掃描器</string>

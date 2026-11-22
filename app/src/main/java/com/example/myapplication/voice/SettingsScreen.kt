@@ -31,7 +31,11 @@ fun SettingsScreen(
     ttsRate: Float = 1.0f,
     onTtsRateSelected: (Float) -> Unit = {},
     fontScale: Float = 1.0f,
-    onFontScaleSelected: (Float) -> Unit = {}
+    onFontScaleSelected: (Float) -> Unit = {},
+    userEmail: String? = null,
+    onEditPreferencesClick: () -> Unit = {},
+    onLogOutClick: () -> Unit = {},
+    onLogInClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -81,6 +85,43 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold
                 )
+
+                // 0. Account Section
+                Text(
+                    text = stringResource(R.string.settings_account_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                if (userEmail != null) {
+                    Text(
+                        text = stringResource(R.string.settings_account_logged_in_as, userEmail),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    OutlinedButton(
+                        onClick = onEditPreferencesClick,
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.settings_account_edit_preferences))
+                    }
+                    TextButton(onClick = onLogOutClick, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_account_log_out))
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.settings_account_guest),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Button(
+                        onClick = onLogInClick,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) {
+                        Text(stringResource(R.string.settings_account_log_in))
+                    }
+                }
+
+                HorizontalDivider()
 
                 // 1. Alert Mode Section
                 Text(

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.example.myapplication.HomeFragment
 import com.example.myapplication.MainActivity
 import com.example.myapplication.voice.SosTheme
 
@@ -31,7 +32,7 @@ class SignUpFragment : Fragment() {
                 LaunchedEffect(status) {
                     if (status is AuthStatus.Success) {
                         UserProfileStore(requireContext()).setGuest(false)
-                        (activity as? MainActivity)?.navigateTo(DemographicFragment())
+                        (activity as? MainActivity)?.navigateTo(PreferencesFragment.newInstance(isEditMode = false))
                     }
                 }
 
@@ -41,7 +42,7 @@ class SignUpFragment : Fragment() {
                         onSignUpClick = { email, password, confirm ->
                             viewModel.signUp(email, password, confirm)
                         },
-                        onBackClick = { (activity as? MainActivity)?.navigateTo(WelcomeAuthFragment()) }
+                        onBackClick = { (activity as? MainActivity)?.navigateTo(HomeFragment()) }
                     )
                 }
             }

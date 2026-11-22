@@ -10,11 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.example.myapplication.auth.LoginFragment
+import com.example.myapplication.auth.PreferencesFragment
 import com.example.myapplication.util.AccessibilityPrefs
 import com.example.myapplication.voice.SettingsScreen
 import com.example.myapplication.voice.SettingsViewModel
 import com.example.myapplication.voice.SettingsViewModelFactory
 import com.example.myapplication.voice.SosTheme
+import com.google.firebase.auth.FirebaseAuth
 
 class SettingsFragment : Fragment() {
 
@@ -47,7 +50,18 @@ class SettingsFragment : Fragment() {
                         ttsRate = ttsRate,
                         onTtsRateSelected = { AccessibilityPrefs.setTtsRate(requireContext(), it) },
                         fontScale = fontScale,
-                        onFontScaleSelected = { AccessibilityPrefs.setFontScale(requireContext(), it) }
+                        onFontScaleSelected = { AccessibilityPrefs.setFontScale(requireContext(), it) },
+                        userEmail = FirebaseAuth.getInstance().currentUser?.email,
+                        onEditPreferencesClick = {
+                            (activity as? MainActivity)?.navigateTo(PreferencesFragment.newInstance(isEditMode = true))
+                        },
+                        onLogOutClick = {
+                            FirebaseAuth.getInstance().signOut()
+                            (activity as? MainActivity)?.navigateTo(HomeFragment())
+                        },
+                        onLogInClick = {
+                            (activity as? MainActivity)?.navigateTo(LoginFragment())
+                        }
                     )
                 }
             }

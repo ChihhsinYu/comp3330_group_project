@@ -17,13 +17,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import com.example.myapplication.auth.DemographicFragment
 import com.example.myapplication.auth.LoginFragment
+import com.example.myapplication.auth.PreferencesFragment
 import com.example.myapplication.auth.SignUpFragment
-import com.example.myapplication.auth.UserProfileStore
-import com.example.myapplication.auth.WelcomeAuthFragment
 import com.example.myapplication.util.LocaleHelper
-import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -79,12 +76,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Fresh start: skip straight to the home hub for returning/guest users,
-        // otherwise show the login / sign up / guest choice first.
+        // Load default fragment on fresh start. Login/Sign Up/Continue as Guest live on
+        // HomeFragment itself, so there's no separate gate to skip past.
         if (savedInstanceState == null) {
-            val hasOnboarded = UserProfileStore(this).isOnboardingComplete()
-            val isSignedIn = FirebaseAuth.getInstance().currentUser != null
-            loadFragment(if (hasOnboarded || isSignedIn) HomeFragment() else WelcomeAuthFragment())
+            loadFragment(HomeFragment())
         }
 
         // Bottom Navigation Listeners
@@ -188,11 +183,11 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
-        setChromeVisible(fragment !is WelcomeAuthFragment && fragment !is LoginFragment &&
-            fragment !is SignUpFragment && fragment !is DemographicFragment)
+        setChromeVisible(fragment !is LoginFragment && fragment !is SignUpFragment &&
+            fragment !is PreferencesFragment)
     }
 
-    /** Hides the top title bar and bottom nav bar during the login/sign-up/demographic flow
+    /** Hides the top title bar and bottom nav bar during the login/sign-up/preferences flow
      *  so those screens can't be bypassed by tapping MAP/OBSTACLE/SOS underneath them. */
     private fun setChromeVisible(visible: Boolean) {
         val visibility = if (visible) View.VISIBLE else View.GONE
@@ -201,6 +196,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.accessibility_bottom_bar)?.visibility = visibility
     }
 
-    /** Lets auth-flow fragments (login/sign up/demographic) move to the next screen. */
+    /** Lets auth-flow fragments (login/sign up/preferences) move to the next screen. */
     fun navigateTo(fragment: Fragment) = loadFragment(fragment)
 }
