@@ -32,15 +32,13 @@ fun ReportScreen(
     viewModel: ReportViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    var showCamera by remember { mutableStateOf(true) }
 
     LaunchedEffect(state.submitted) {
         if (state.submitted) onSubmitted()
     }
 
-    if (showCamera && state.photoUri == null) {
+    if (state.photoUri == null) {
         CameraCaptureScreen { uri ->
-            showCamera = false
             viewModel.onPhotoSelected(uri)
         }
         return
@@ -198,10 +196,7 @@ fun ReportScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(
-                onClick = {
-                    viewModel.retakePhoto()
-                    showCamera = true
-                },
+                onClick = { viewModel.retakePhoto() },
                 enabled = !state.isSubmitting,
                 modifier = Modifier
                     .weight(1f)
