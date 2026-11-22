@@ -57,4 +57,17 @@
     <string name="report_sev_passable">勉強可以通過</string>
     <string name="report_submit">提交舉報</string>
     <string name="report_submitting">正在提交…</string>
+
+    <!-- AI Obstacle Tags & Scout Badges -->
+    <string name="tag_stairs">樓梯 / 台階</string>
+    <string name="tag_construction">工程阻擋</string>
+    <string name="tag_narrow_path">路面狹窄</string>
+    <string name="tag_steep_slope">斜路太陡</string>
+    <string name="tag_uneven_ground">路面不平</string>
+    <string name="scout_badge_default">無障礙探路員</string>
+    <string name="scout_badge_active">活躍探路員</string>
+    <string name="report_retake">重新拍攝</string>
+    <string name="report_photo_preview_cd">已拍攝的障礙物照片預覽</string>
+    <string name="report_error_no_photo">請先拍攝照片</string>
+    <string name="report_error_analysis">影像分析失敗：%1$s</string>
 </resources>
