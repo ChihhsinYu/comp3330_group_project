@@ -37,8 +37,6 @@ object SosHelper {
             "I need help. My last known location: $mapsLink"
         }
 
-        // Attach either the caller's URI or an auto-generated SOS GPS card image
-        // so Messages opens the thread as MMS instead of plain SMS-only mode
         val mediaUri = attachmentUri ?: createSosLocationCardUri(context, location, isCantonese)
 
         val intent = Intent(Intent.ACTION_SEND).apply {
