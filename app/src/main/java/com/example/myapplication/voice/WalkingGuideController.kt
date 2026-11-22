@@ -1,22 +1,18 @@
 package com.example.myapplication.voice
 
+import android.content.Context
+import com.example.myapplication.R
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.util.GeoPoint
+import com.example.myapplication.util.LocaleHelper
 import com.example.myapplication.util.RouteStep
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/**
- * Ties live location to route steps and obstacle pins: fires voice narration and/or
- * haptic pulses as the user nears the next step or a reported obstacle, respecting
- * the user's chosen [AlertMode]. Each step/obstacle only fires once per walk.
- *
- * RouteStep.isStepFree isn't consumed here yet — current scope is narration + alerts,
- * not a separate "non-step-free segment" warning.
- */
 class WalkingGuideController(
+    private val appContext: Context,
     private val voice: VoiceGuidanceManager,
     private val haptics: HapticManager,
     private val settings: AlertModeSettings
@@ -27,6 +23,8 @@ class WalkingGuideController(
 
     fun onLocationUpdate(current: GeoPoint, steps: List<RouteStep>, obstacles: List<ObstacleEntity>) {
         val mode = settings.getMode()
+        val isCantonese = LocaleHelper.getLanguage(appContext) == "zh"
+        val resCtx = LocaleHelper.setLocale(appContext, if (isCantonese) "zh" else "en")
 
         steps.forEachIndexed { index, step ->
             if (index in firedStepIndices) return@forEachIndexed
@@ -34,7 +32,8 @@ class WalkingGuideController(
             if (distance <= STEP_TRIGGER_RADIUS_METERS) {
                 firedStepIndices.add(index)
                 val event = if (index == steps.lastIndex) HapticEvent.ARRIVAL else HapticEvent.TURN_APPROACHING
-                emit(mode, event, step.instruction)
+                val spokenText = localizeInstruction(resCtx, step.instruction, isCantonese)
+                emit(mode, event, spokenText)
             }
         }
 
@@ -44,8 +43,47 @@ class WalkingGuideController(
             val distance = distanceMeters(current, obstaclePoint)
             if (distance <= OBSTACLE_WARNING_RADIUS_METERS) {
                 firedObstacleIds.add(obstacle.id)
-                emit(mode, HapticEvent.OBSTACLE_NEARBY, "Obstacle ahead: ${obstacle.type}")
+                val localizedType = localizeObstacleType(resCtx, obstacle.type)
+                val warningText = resCtx.getString(R.string.voice_obstacle_ahead, localizedType)
+                emit(mode, HapticEvent.OBSTACLE_NEARBY, warningText)
             }
+        }
+    }
+
+    private fun localizeInstruction(resCtx: Context, raw: String, isCantonese: Boolean): String {
+        if (!isCantonese) return raw
+        if (raw.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }) {
+            return raw
+        }
+        val lower = raw.lowercase()
+        val metersMatch = Regex("(\\d+)\\s*(m|meters|meter)").find(lower)
+        val metersSuffix = metersMatch?.groupValues?.get(1)?.toIntOrNull()?.let {
+            "，" + resCtx.getString(R.string.nav_proceed_for, it)
+        } ?: ""
+
+        return when {
+            "arrived" in lower || ("destination" in lower && "head" !in lower) ->
+                resCtx.getString(R.string.nav_arrived)
+            "turn right" in lower || "right" in lower ->
+                resCtx.getString(R.string.nav_turn_right) + metersSuffix
+            "turn left" in lower || "left" in lower ->
+                resCtx.getString(R.string.nav_turn_left) + metersSuffix
+            "straight" in lower || "continue" in lower ->
+                resCtx.getString(R.string.nav_continue_straight) + metersSuffix
+            "head" in lower ->
+                resCtx.getString(R.string.nav_head_towards) + metersSuffix
+            else -> raw
+        }
+    }
+
+    private fun localizeObstacleType(resCtx: Context, type: String): String {
+        return when (type.lowercase().trim()) {
+            "stairs", "step", "steps" -> resCtx.getString(R.string.tag_stairs)
+            "construction", "roadwork" -> resCtx.getString(R.string.tag_construction)
+            "narrow_path", "narrow path" -> resCtx.getString(R.string.tag_narrow_path)
+            "steep_slope", "steep slope", "ramp" -> resCtx.getString(R.string.tag_steep_slope)
+            "uneven_ground", "uneven ground" -> resCtx.getString(R.string.tag_uneven_ground)
+            else -> type
         }
     }
 
