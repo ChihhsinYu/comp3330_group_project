@@ -2,6 +2,7 @@ package com.example.myapplication.ui.map
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.local.ObstacleDao
 import com.example.myapplication.data.local.ObstacleEntity
 import com.example.myapplication.data.model.Obstacle
 import com.example.myapplication.data.repository.ObstacleRepository
@@ -10,11 +11,16 @@ import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.example.myapplication.util.RouteStep
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 
@@ -29,11 +35,27 @@ data class MapUiState(
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
-    private val obstacleRepo: ObstacleRepository
+    private val obstacleRepo: ObstacleRepository,
+    private val obstacleDao: ObstacleDao
 ) : ViewModel() {
 
-    private val _obstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
-    val obstacles: StateFlow<List<ObstacleEntity>> = _obstacles.asStateFlow()
+    private val _remoteObstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
+
+    // Automatically merges Room DB obstacles (from ObstacleReportFragment & long-presses)
+    // with remote Hong Kong obstacles, deduplicated by ID.
+    val obstacles: StateFlow<List<ObstacleEntity>> = combine(
+        obstacleDao.getAllObstacles(),
+        _remoteObstacles
+    ) { localList, remoteList ->
+        val merged = LinkedHashMap<String, ObstacleEntity>()
+        localList.forEach { merged[it.id] = it }
+        remoteList.forEach { merged.putIfAbsent(it.id, it) }
+        merged.values.toList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
 
     private val _routePoints = MutableStateFlow<List<GeoPoint>>(emptyList())
     val routePoints: StateFlow<List<GeoPoint>> = _routePoints.asStateFlow()
@@ -58,7 +80,7 @@ class MapViewModel @Inject constructor(
                     maxLng = 114.41
                 )
             }.onSuccess { remoteList ->
-                _obstacles.value = remoteList.map { remote ->
+                _remoteObstacles.value = remoteList.map { remote ->
                     ObstacleEntity(
                         id = remote.id,
                         type = remote.type,
@@ -114,10 +136,13 @@ class MapViewModel @Inject constructor(
             timestamp = now,
             isUploaded = false
         )
-        _obstacles.update { it + newEntity }
-        recalculateRoute(_uiState.value.activeTagFilters)
 
         viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                obstacleDao.insertObstacle(newEntity)
+            }
+            recalculateRoute(_uiState.value.activeTagFilters)
+
             runCatching {
                 obstacleRepo.reportObstacle(
                     Obstacle(
@@ -128,13 +153,21 @@ class MapViewModel @Inject constructor(
                         timestamp = now
                     )
                 )
+                withContext(Dispatchers.IO) {
+                    obstacleDao.updateUploadStatus(tempId, true)
+                }
             }
         }
     }
 
     fun removeObstacle(id: String) {
-        _obstacles.update { list -> list.filterNot { it.id == id } }
-        recalculateRoute(_uiState.value.activeTagFilters)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                obstacleDao.deleteObstacleById(id)
+            }
+            _remoteObstacles.update { list -> list.filterNot { it.id == id } }
+            recalculateRoute(_uiState.value.activeTagFilters)
+        }
     }
 
     fun toggleFilterAndRecalculate(tag: String) {
@@ -155,7 +188,7 @@ class MapViewModel @Inject constructor(
             GeoPoint(22.2845, 114.1589) // Default nearby step-free pier/footbridge point
         }
 
-        // Compute detour offset based on active accessibility filters and obstacle avoidance
+        // Compute detour offset based on active accessibility filters and local/remote obstacles
         var latOffset = 0.0
         var lngOffset = 0.0
         if ("stairs" in filters) {
@@ -170,7 +203,7 @@ class MapViewModel @Inject constructor(
             latOffset += 0.00045
             lngOffset += 0.00020
         }
-        if ("construction" in filters || _obstacles.value.isNotEmpty()) {
+        if ("construction" in filters || obstacles.value.isNotEmpty()) {
             latOffset += 0.00015
         }
 
