@@ -6,7 +6,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -50,7 +52,7 @@ class MainActivity : AppCompatActivity() {
             showBilingualPermissionPrePrompt(missingPermissions.toTypedArray())
         }
 
-        // Apply system window insets for top title bar
+        // Apply system window insets for top title bar & make NAV EASE title return to HomeFragment
         val topTitleBar = findViewById<View>(R.id.top_title_bar)
         if (topTitleBar != null) {
             ViewCompat.setOnApplyWindowInsetsListener(topTitleBar) { v, insets ->
@@ -58,6 +60,7 @@ class MainActivity : AppCompatActivity() {
                 v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, v.paddingBottom)
                 insets
             }
+            wireAppTitleHomeClick(topTitleBar)
         }
 
         // Apply system window insets for bottom bar
@@ -91,6 +94,24 @@ class MainActivity : AppCompatActivity() {
         // Top Language Button Listener -> Displays language selection dialog
         findViewById<Button>(R.id.btn_setting)?.setOnClickListener {
             showLanguageDialog()
+        }
+    }
+
+    /**
+     * Finds the "NAV EASE" title TextView inside [topTitleBar] (excluding Buttons like Language)
+     * and navigates back to [HomeFragment] when tapped.
+     */
+    private fun wireAppTitleHomeClick(root: View) {
+        if (root is TextView && root !is Button) {
+            root.isClickable = true
+            root.isFocusable = true
+            root.setOnClickListener {
+                loadFragment(HomeFragment())
+            }
+        } else if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                wireAppTitleHomeClick(root.getChildAt(i))
+            }
         }
     }
 
