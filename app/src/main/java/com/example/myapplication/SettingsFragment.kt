@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.example.myapplication.util.AccessibilityPrefs
 import com.example.myapplication.voice.SettingsScreen
 import com.example.myapplication.voice.SettingsViewModel
 import com.example.myapplication.voice.SettingsViewModelFactory
@@ -27,12 +29,25 @@ class SettingsFragment : Fragment() {
     ): View {
         return ComposeView(requireContext()).apply {
             setContent {
+                LaunchedEffect(Unit) {
+                    AccessibilityPrefs.init(requireContext())
+                }
+
                 val alertMode by viewModel.alertMode.collectAsState()
+                val ttsEnabled by AccessibilityPrefs.ttsEnabledFlow.collectAsState()
+                val ttsRate by AccessibilityPrefs.ttsRateFlow.collectAsState()
+                val fontScale by AccessibilityPrefs.fontScaleFlow.collectAsState()
 
                 SosTheme {
                     SettingsScreen(
                         alertMode = alertMode,
-                        onAlertModeSelected = { viewModel.onAlertModeSelected(it) }
+                        onAlertModeSelected = { viewModel.onAlertModeSelected(it) },
+                        ttsEnabled = ttsEnabled,
+                        onTtsEnabledChanged = { AccessibilityPrefs.setTtsEnabled(requireContext(), it) },
+                        ttsRate = ttsRate,
+                        onTtsRateSelected = { AccessibilityPrefs.setTtsRate(requireContext(), it) },
+                        fontScale = fontScale,
+                        onFontScaleSelected = { AccessibilityPrefs.setFontScale(requireContext(), it) }
                     )
                 }
             }
