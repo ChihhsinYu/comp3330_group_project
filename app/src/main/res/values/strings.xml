@@ -89,4 +89,6 @@
     <string name="report_photo_preview_cd">Captured obstacle photo preview</string>
     <string name="report_error_no_photo">Please add a photo</string>
     <string name="report_error_analysis">Analysis failed: %1$s</string>
+
+    <string name="report_submitted_toast">Obstacle report submitted! +20 Scout Points</string>
 </resources>
