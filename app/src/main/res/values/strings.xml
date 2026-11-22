@@ -91,4 +91,12 @@
     <string name="report_error_analysis">Analysis failed: %1$s</string>
 
     <string name="report_submitted_toast">Obstacle report submitted! +20 Scout Points</string>
+
+    <!-- Map Filter Recalculation -->
+    <string name="map_filter_active_guidance">Active route filters: %1$s</string>
+    <string name="map_filter_avoid_stairs">Avoiding stairs — using step-free ramps and elevators.</string>
+    <string name="map_filter_prefer_ramp">Prioritizing gentle wheelchair ramps along path.</string>
+    <string name="map_filter_prefer_elevator">Routing via accessible MTR/footbridge elevators.</string>
+    <string name="map_filter_recalculated_speech">Route recalculated for %1$s.</string>
+    <string name="map_filter_cleared_speech">Filters cleared. Showing all step-free routes.</string>
 </resources>
