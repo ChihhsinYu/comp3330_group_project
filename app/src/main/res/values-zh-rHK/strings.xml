@@ -120,4 +120,20 @@
     <string name="ar_hud_slope_steep">陡峭／樓梯風險</string>
     <string name="ar_hud_distance_label">預計距離：約 %1$s 米</string>
     <string name="ar_hud_hint">將障礙物對準 AR 框內，然後按拍攝</string>
+
+    <!-- Accessibility Settings: Text-to-Speech & Font Size -->
+    <string name="settings_tts_section">文字轉語音 (Text-to-Speech)</string>
+    <string name="settings_tts_enable">開啟語音導航及畫面朗讀</string>
+    <string name="settings_tts_speed">語音速度</string>
+    <string name="settings_tts_speed_slow">慢速</string>
+    <string name="settings_tts_speed_normal">正常</string>
+    <string name="settings_tts_speed_fast">快速</string>
+    <string name="settings_tts_test_btn">測試語音</string>
+    <string name="settings_tts_test_sample">NavEase 廣東話語音導航已準備就緒。</string>
+
+    <string name="settings_font_section">字體大小</string>
+    <string name="settings_font_small">細</string>
+    <string name="settings_font_medium">中</string>
+    <string name="settings_font_large">大</string>
+    <string name="settings_font_preview">預覽：前方無障礙路線已準備就緒。</string>
 </resources>
