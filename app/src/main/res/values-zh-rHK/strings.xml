@@ -91,4 +91,12 @@
     <string name="report_error_analysis">影像分析失敗：%1$s</string>
 
     <string name="report_submitted_toast">已提交障礙物舉報！+20 探路積分</string>
+
+    <!-- Map Filter Recalculation -->
+    <string name="map_filter_active_guidance">已套用路線篩選：%1$s</string>
+    <string name="map_filter_avoid_stairs">已避開樓梯 — 改用無障礙斜道及升降機。</string>
+    <string name="map_filter_prefer_ramp">優先選擇平緩輪椅斜道路線。</string>
+    <string name="map_filter_prefer_elevator">優先途經港鐵及行人天橋無障礙升降機。</string>
+    <string name="map_filter_recalculated_speech">已根據「%1$s」重新計算路線。</string>
+    <string name="map_filter_cleared_speech">已清除篩選，顯示所有無障礙路線。</string>
 </resources>
