@@ -120,4 +120,20 @@
     <string name="ar_hud_slope_steep">Steep / Stairs Risk</string>
     <string name="ar_hud_distance_label">Est. Distance: %1$sm</string>
     <string name="ar_hud_hint">Align obstacle inside AR brackets &amp; tap Capture</string>
+
+    <!-- Accessibility Settings: Text-to-Speech & Font Size -->
+    <string name="settings_tts_section">Text-to-Speech</string>
+    <string name="settings_tts_enable">Spoken Screen &amp; Navigation Feedback</string>
+    <string name="settings_tts_speed">Speech Speed</string>
+    <string name="settings_tts_speed_slow">Slow</string>
+    <string name="settings_tts_speed_normal">Normal</string>
+    <string name="settings_tts_speed_fast">Fast</string>
+    <string name="settings_tts_test_btn">Test Voice</string>
+    <string name="settings_tts_test_sample">NavEase voice guidance is ready.</string>
+
+    <string name="settings_font_section">Font Size</string>
+    <string name="settings_font_small">Small</string>
+    <string name="settings_font_medium">Medium</string>
+    <string name="settings_font_large">Large</string>
+    <string name="settings_font_preview">Preview: Step-free route ready ahead.</string>
 </resources>
