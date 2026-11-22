@@ -99,4 +99,14 @@
     <string name="map_filter_prefer_elevator">Routing via accessible MTR/footbridge elevators.</string>
     <string name="map_filter_recalculated_speech">Route recalculated for %1$s.</string>
     <string name="map_filter_cleared_speech">Filters cleared. Showing all step-free routes.</string>
+
+    <!-- AR Obstacle Scanner Overlay -->
+    <string name="ar_hud_title">AR ACCESSIBILITY SCANNER</string>
+    <string name="ar_hud_scanning">Scanning surface &amp; slope…</string>
+    <string name="ar_hud_slope_label">Slope: %1$s° (%2$s)</string>
+    <string name="ar_hud_slope_flat">Level / Ramp OK</string>
+    <string name="ar_hud_slope_steep">Steep / Stairs Risk</string>
+    <string name="ar_hud_distance_label">Est. Distance: %1$sm</string>
+    <string name="ar_hud_hint">Align obstacle inside frame, then tap Capture</string>
+    <string name="ar_capture_btn">Capture Obstacle</string>
 </resources>
