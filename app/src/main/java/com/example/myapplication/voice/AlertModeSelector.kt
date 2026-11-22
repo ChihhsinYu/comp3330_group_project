@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,16 +30,16 @@ fun AlertModeSelector(
     ) {
         AlertMode.entries.forEach { mode ->
             val label = when (mode) {
-                AlertMode.Voice -> stringResource(R.string.sos_mode_voice)
-                AlertMode.Vibration -> stringResource(R.string.sos_mode_vibration)
-                AlertMode.Both -> stringResource(R.string.sos_mode_both)
+                AlertMode.VOICE_ONLY -> stringResource(R.string.sos_mode_voice)
+                AlertMode.VIBRATION_ONLY -> stringResource(R.string.sos_mode_vibration)
+                AlertMode.BOTH -> stringResource(R.string.sos_mode_both)
             }
             val isSelected = selected == mode
 
             FilterChip(
                 selected = isSelected,
                 onClick = { onModeSelected(mode) },
-                shape = androidx.compose.foundation.shape.CircleShape,
+                shape = CircleShape,
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
