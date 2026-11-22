@@ -13,6 +13,12 @@
     <string name="lang_english">English</string>
     <string name="welcome_to_use_app">WELCOME\nTO USE\nAPP</string>
 
+    <!-- Map Accessibility Features & Voice Navigation -->
+    <string name="map_stairs">Stairs</string>
+    <string name="map_ramp">Ramp</string>
+    <string name="map_elevator">Elevator</string>
+    <string name="tts_cantonese_missing">Cantonese voice data is not installed on this device.</string>
+
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">Head towards destination</string>
     <string name="nav_turn_right">Turn right</string>
@@ -49,7 +55,7 @@
     <!-- Obstacle Report & Camera Capture Screens -->
     <string name="camera_permission_required">Camera permission is required to capture obstacle photos.</string>
     <string name="report_confirm_title">Confirm Obstacle Tags</string>
-    <string name="report_scout_points">%1$s · \%2$d Scout Points</string>
+    <string name="report_scout_points">%1$s · %2$d Scout Points</string>
     <string name="report_analysing">Analysing with ML Kit…</string>
     <string name="report_suggested_tags">Suggested tags (tap to toggle)</string>
     <string name="report_severity">Severity</string>
