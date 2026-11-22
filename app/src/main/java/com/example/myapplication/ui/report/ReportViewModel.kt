@@ -132,12 +132,10 @@ class ReportViewModel @Inject constructor(
                     isUploaded = false
                 )
 
-                // 1. Persist locally to Room DB on IO dispatcher
                 withContext(Dispatchers.IO) {
                     obstacleDao.insertObstacle(entity)
                 }
 
-                // 2. Try online upload with a 3-second timeout so offline/emulator never hangs
                 withTimeoutOrNull(3000L) {
                     try {
                         val obstacle = Obstacle(
