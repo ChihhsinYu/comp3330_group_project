@@ -14,6 +14,25 @@
     <string name="lang_english">English</string>
     <string name="welcome_to_use_app">ACCESSIBLE\nNAVIGATION\nFOR ALL</string>
 
+    <!-- Map Accessibility Features & Voice Navigation -->
+    <string name="map_stairs">Stairs</string>
+    <string name="map_ramp">Ramp</string>
+    <string name="map_elevator">Elevator</string>
+    <string name="map_wheelchair_access">Wheelchair Access</string>
+    <string name="map_search_hint">Search Hong Kong Destination</string>
+    <string name="map_search_cd">Hong Kong route search input</string>
+    <string name="map_guidance_title">Accessible HK Route Guidance</string>
+    <string name="map_speak_selected_dest">Selected destination %1$s. \%2$s</string>
+    <string name="map_speak_dropped_pin">Dropped new obstacle pin.</string>
+    <string name="map_speak_filtering">Filtering for %1$s</string>
+    <string name="map_speak_rerouting">Recalculating step-free route.</string>
+    <string name="map_step_start">Start step-free navigation from Central MTR to %1$s.</string>
+    <string name="map_step_tactile">Proceed 40 meters straight along step-free tactile pathway.</string>
+    <string name="map_step_access_info">Accessibility info: %1$s</string>
+    <string name="map_step_arrived">Arrived at %1$s.</string>
+    <string name="tts_cantonese_missing">Cantonese voice data is not installed on this device.</string>
+    <string name="voice_obstacle_ahead">Obstacle ahead: %1$s</string>
+
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">Head towards destination</string>
     <string name="nav_turn_right">Turn right</string>
@@ -68,4 +87,37 @@
     <string name="report_sev_passable">Passable with difficulty</string>
     <string name="report_submit">Submit Report</string>
     <string name="report_submitting">Submitting…</string>
+
+    <!-- AI Obstacle Tags & Scout Badges -->
+    <string name="tag_stairs">Stairs</string>
+    <string name="tag_construction">Construction</string>
+    <string name="tag_narrow_path">Narrow Path</string>
+    <string name="tag_steep_slope">Steep Slope</string>
+    <string name="tag_uneven_ground">Uneven Ground</string>
+    <string name="scout_badge_default">Scout</string>
+    <string name="scout_badge_active">Active Scout</string>
+    <string name="report_retake">Retake Photo</string>
+    <string name="report_photo_preview_cd">Captured obstacle photo preview</string>
+    <string name="report_error_no_photo">Please add a photo</string>
+    <string name="report_error_analysis">Analysis failed: %1$s</string>
+
+    <!-- Report Submission Confirmation -->
+    <string name="report_submitted_toast">Obstacle report submitted! +20 Scout Points</string>
+
+    <!-- Map Filter Recalculation -->
+    <string name="map_filter_active_guidance">Active route filters: %1$s</string>
+    <string name="map_filter_avoid_stairs">Avoiding stairs — using step-free ramps and elevators.</string>
+    <string name="map_filter_prefer_ramp">Prioritizing gentle wheelchair ramps along path.</string>
+    <string name="map_filter_prefer_elevator">Routing via accessible MTR/footbridge elevators.</string>
+    <string name="map_filter_recalculated_speech">Route recalculated for %1$s.</string>
+    <string name="map_filter_cleared_speech">Filters cleared. Showing all step-free routes.</string>
+
+    <!-- AR Obstacle Scanner Overlay -->
+    <string name="ar_hud_title">AR ACCESSIBILITY SCANNER</string>
+    <string name="ar_hud_scanning">AR Surface &amp; Slope Scan Active</string>
+    <string name="ar_hud_slope_label">Slope: %1$s° (%2$s)</string>
+    <string name="ar_hud_slope_flat">Ramp / Level OK</string>
+    <string name="ar_hud_slope_steep">Steep / Stairs Risk</string>
+    <string name="ar_hud_distance_label">Est. Distance: %1$sm</string>
+    <string name="ar_hud_hint">Align obstacle inside AR brackets &amp; tap Capture</string>
 </resources>

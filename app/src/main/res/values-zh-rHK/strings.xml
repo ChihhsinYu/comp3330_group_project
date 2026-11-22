@@ -14,6 +14,25 @@
     <string name="lang_english">English</string>
     <string name="welcome_to_use_app">無障礙導航\n人人可用</string>
 
+    <!-- Map Accessibility Features & Voice Navigation -->
+    <string name="map_stairs">樓梯</string>
+    <string name="map_ramp">斜道</string>
+    <string name="map_elevator">升降機</string>
+    <string name="map_wheelchair_access">輪椅通道</string>
+    <string name="map_search_hint">搜尋香港目的地</string>
+    <string name="map_search_cd">輸入香港目的地搜尋路線</string>
+    <string name="map_guidance_title">香港無障礙路線導航</string>
+    <string name="map_speak_selected_dest">已選擇目的地：%1$s。%2$s</string>
+    <string name="map_speak_dropped_pin">已標記新的障礙物位置。</string>
+    <string name="map_speak_filtering">正在篩選：%1$s</string>
+    <string name="map_speak_rerouting">正在重新計算無障礙路線。</string>
+    <string name="map_step_start">由中環港鐵站出發，無障礙前往%1$s。</string>
+    <string name="map_step_tactile">沿無障礙引路徑直行 40 米。</string>
+    <string name="map_step_access_info">無障礙設施資訊：%1$s</string>
+    <string name="map_step_arrived">已到達%1$s。</string>
+    <string name="tts_cantonese_missing">此裝置未安裝廣東話語音數據。</string>
+    <string name="voice_obstacle_ahead">前方有障礙物：%1$s</string>
+
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">向目的地前進</string>
     <string name="nav_turn_right">向右轉</string>
@@ -68,4 +87,37 @@
     <string name="report_sev_passable">勉強可以通過</string>
     <string name="report_submit">提交舉報</string>
     <string name="report_submitting">正在提交…</string>
+
+    <!-- AI Obstacle Tags & Scout Badges -->
+    <string name="tag_stairs">樓梯 / 台階</string>
+    <string name="tag_construction">工程阻擋</string>
+    <string name="tag_narrow_path">路面狹窄</string>
+    <string name="tag_steep_slope">斜路太陡</string>
+    <string name="tag_uneven_ground">路面不平</string>
+    <string name="scout_badge_default">無障礙探路員</string>
+    <string name="scout_badge_active">活躍探路員</string>
+    <string name="report_retake">重新拍攝</string>
+    <string name="report_photo_preview_cd">已拍攝的障礙物照片預覽</string>
+    <string name="report_error_no_photo">請先拍攝照片</string>
+    <string name="report_error_analysis">影像分析失敗：%1$s</string>
+
+    <!-- Report Submission Confirmation -->
+    <string name="report_submitted_toast">已提交障礙物舉報！+20 探路積分</string>
+
+    <!-- Map Filter Recalculation -->
+    <string name="map_filter_active_guidance">已套用路線篩選：%1$s</string>
+    <string name="map_filter_avoid_stairs">已避開樓梯 — 改用無障礙斜道及升降機。</string>
+    <string name="map_filter_prefer_ramp">優先選擇平緩輪椅斜道路線。</string>
+    <string name="map_filter_prefer_elevator">優先途經港鐵及行人天橋無障礙升降機。</string>
+    <string name="map_filter_recalculated_speech">已根據「%1$s」重新計算路線。</string>
+    <string name="map_filter_cleared_speech">已清除篩選，顯示所有無障礙路線。</string>
+
+    <!-- AR Obstacle Scanner Overlay -->
+    <string name="ar_hud_title">AR 無障礙環境掃描器</string>
+    <string name="ar_hud_scanning">AR 路面及坡度掃描進行中</string>
+    <string name="ar_hud_slope_label">坡度：%1$s°（%2$s）</string>
+    <string name="ar_hud_slope_flat">平緩／適合輪椅</string>
+    <string name="ar_hud_slope_steep">陡峭／樓梯風險</string>
+    <string name="ar_hud_distance_label">預計距離：約 %1$s 米</string>
+    <string name="ar_hud_hint">將障礙物對準 AR 框內，然後按拍攝</string>
 </resources>

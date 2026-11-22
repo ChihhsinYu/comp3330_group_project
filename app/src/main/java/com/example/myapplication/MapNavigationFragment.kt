@@ -35,6 +35,7 @@ class MapNavigationFragment : Fragment() {
             setContent {
                 val obstacles by viewModel.obstacles.collectAsState()
                 val routePoints by viewModel.routePoints.collectAsState()
+                val uiState by viewModel.uiState.collectAsState()
 
                 LaunchedEffect(Unit) {
                     walkingGuidanceViewModel.runGuidance(viewModel.routeSteps, viewModel.obstacles)
@@ -43,11 +44,22 @@ class MapNavigationFragment : Fragment() {
                 MapScreen(
                     obstacles = obstacles,
                     routePoints = routePoints,
+                    activeFilters = uiState.activeTagFilters,
+                    onPlaceSelected = { place ->
+                        viewModel.selectPlace(place)
+                        walkingGuidanceViewModel.resetGuidance()
+                    },
+                    onToggleFilter = { tag ->
+                        viewModel.toggleFilterAndRecalculate(tag)
+                        walkingGuidanceViewModel.resetGuidance()
+                    },
                     onAddObstacle = { point ->
                         viewModel.addObstaclePin(point)
+                        walkingGuidanceViewModel.resetGuidance()
                     },
                     onRerouteRequested = {
                         viewModel.recalculateRoute()
+                        walkingGuidanceViewModel.resetGuidance()
                     }
                 )
             }

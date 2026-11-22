@@ -4,14 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.R
 
@@ -31,27 +34,33 @@ fun AlertModeSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         AlertMode.entries.forEach { mode ->
-            val isSelected = mode == selected
             val label = when (mode) {
                 AlertMode.VOICE_ONLY -> voiceLabel
                 AlertMode.VIBRATION_ONLY -> vibrationLabel
                 AlertMode.BOTH -> bothLabel
             }
-            val content = @Composable {
-                Text(label)
-            }
-            val buttonModifier = Modifier
-                .weight(1f)
-                .heightIn(min = 56.dp)
-                .semantics {
-                    contentDescription = if (isSelected) "$label, selected" else label
-                }
+            val isSelected = selected == mode
 
-            if (isSelected) {
-                Button(onClick = { onModeSelected(mode) }, modifier = buttonModifier, content = { content() })
-            } else {
-                OutlinedButton(onClick = { onModeSelected(mode) }, modifier = buttonModifier, content = { content() })
-            }
+            FilterChip(
+                selected = isSelected,
+                onClick = { onModeSelected(mode) },
+                shape = CircleShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                label = {
+                    Text(
+                        text = label,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+                    .semantics { contentDescription = label }
+            )
         }
     }
 }
