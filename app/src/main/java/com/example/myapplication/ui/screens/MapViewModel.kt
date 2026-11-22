@@ -41,8 +41,6 @@ class MapViewModel @Inject constructor(
 
     private val _remoteObstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
 
-    // Automatically merges Room DB obstacles (from ObstacleReportFragment & long-presses)
-    // with remote Hong Kong obstacles, deduplicated by ID.
     val obstacles: StateFlow<List<ObstacleEntity>> = combine(
         obstacleDao.getAllObstacles(),
         _remoteObstacles
@@ -180,15 +178,14 @@ class MapViewModel @Inject constructor(
     fun recalculateRoute(filters: Set<String> = _uiState.value.activeTagFilters) {
         _uiState.update { it.copy(isRerouting = true, activeTagFilters = filters) }
 
-        val startPoint = GeoPoint(22.2819, 114.1581) // Central MTR Station
+        val startPoint = GeoPoint(22.2819, 114.1581)
         val destination = _uiState.value.selectedPlace
         val endPoint = if (destination != null) {
             GeoPoint(destination.location.latitude, destination.location.longitude)
         } else {
-            GeoPoint(22.2845, 114.1589) // Default nearby step-free pier/footbridge point
+            GeoPoint(22.2845, 114.1589)
         }
 
-        // Compute detour offset based on active accessibility filters and local/remote obstacles
         var latOffset = 0.0
         var lngOffset = 0.0
         if ("stairs" in filters) {
