@@ -17,7 +17,20 @@
     <string name="map_stairs">Stairs</string>
     <string name="map_ramp">Ramp</string>
     <string name="map_elevator">Elevator</string>
+    <string name="map_wheelchair_access">Wheelchair Access</string>
+    <string name="map_search_hint">Search Hong Kong Destination</string>
+    <string name="map_search_cd">Hong Kong route search input</string>
+    <string name="map_guidance_title">Accessible HK Route Guidance</string>
+    <string name="map_speak_selected_dest">Selected destination %1$s. \%2$s</string>
+    <string name="map_speak_dropped_pin">Dropped new obstacle pin.</string>
+    <string name="map_speak_filtering">Filtering for %1$s</string>
+    <string name="map_speak_rerouting">Recalculating step-free route.</string>
+    <string name="map_step_start">Start step-free navigation from Central MTR to %1$s.</string>
+    <string name="map_step_tactile">Proceed 40 meters straight along step-free tactile pathway.</string>
+    <string name="map_step_access_info">Accessibility info: %1$s</string>
+    <string name="map_step_arrived">Arrived at %1$s.</string>
     <string name="tts_cantonese_missing">Cantonese voice data is not installed on this device.</string>
+    <string name="voice_obstacle_ahead">Obstacle ahead: %1$s</string>
 
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">Head towards destination</string>
@@ -55,7 +68,7 @@
     <!-- Obstacle Report & Camera Capture Screens -->
     <string name="camera_permission_required">Camera permission is required to capture obstacle photos.</string>
     <string name="report_confirm_title">Confirm Obstacle Tags</string>
-    <string name="report_scout_points">%1$s · %2$d Scout Points</string>
+    <string name="report_scout_points">%1$s · \%2$d Scout Points</string>
     <string name="report_analysing">Analysing with ML Kit…</string>
     <string name="report_suggested_tags">Suggested tags (tap to toggle)</string>
     <string name="report_severity">Severity</string>
