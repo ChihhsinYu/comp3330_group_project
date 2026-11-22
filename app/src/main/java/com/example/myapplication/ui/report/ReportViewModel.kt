@@ -12,10 +12,13 @@ import com.example.myapplication.data.repository.ObstacleRepository
 import com.example.myapplication.util.LocaleHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
 
@@ -88,6 +91,8 @@ class ReportViewModel @Inject constructor(
             suggestedTags = emptyList(),
             selectedTags = emptyList(),
             isAnalyzing = false,
+            isSubmitting = false,
+            submitted = false,
             error = null
         )
     }
@@ -109,48 +114,63 @@ class ReportViewModel @Inject constructor(
             _state.value = s.copy(error = resCtx.getString(R.string.report_error_no_photo))
             return
         }
+        if (s.isSubmitting) return
+
         _state.value = s.copy(isSubmitting = true, error = null)
         viewModelScope.launch {
-            val id = UUID.randomUUID().toString()
-            val entity = ObstacleEntity(
-                id = id,
-                type = s.selectedTags.firstOrNull() ?: "other",
-                description = "Severity: ${s.severity}",
-                latitude = lat,
-                longitude = lon,
-                floor = 0,
-                imageUrl = s.photoUri.toString(),
-                timestamp = System.currentTimeMillis(),
-                isUploaded = false
-            )
-
-            // 1. Immediately persist locally to Room DB
-            obstacleDao.insertObstacle(entity)
-
-            // 2. Try online upload
             try {
-                val obstacle = Obstacle(
+                val id = UUID.randomUUID().toString()
+                val entity = ObstacleEntity(
                     id = id,
+                    type = s.selectedTags.firstOrNull() ?: "other",
+                    description = "Severity: ${s.severity}",
                     latitude = lat,
                     longitude = lon,
-                    type = entity.type,
-                    tags = s.selectedTags,
-                    photoUrl = s.photoUri.toString(),
-                    severity = s.severity,
-                    reporterId = reporterId
+                    floor = 0,
+                    imageUrl = s.photoUri.toString(),
+                    timestamp = System.currentTimeMillis(),
+                    isUploaded = false
                 )
-                obstacleRepo.reportObstacle(obstacle)
-                obstacleDao.updateUploadStatus(id, true)
-            } catch (e: Exception) {
-                // Upload failed or offline
-            }
 
-            _state.value = _state.value.copy(
-                isSubmitting = false,
-                submitted = true,
-                scoutPoints = _state.value.scoutPoints + 20,
-                scoutBadgeTitle = resCtx.getString(R.string.scout_badge_active)
-            )
+                // 1. Persist locally to Room DB on IO dispatcher
+                withContext(Dispatchers.IO) {
+                    obstacleDao.insertObstacle(entity)
+                }
+
+                // 2. Try online upload with a 3-second timeout so offline/emulator never hangs
+                withTimeoutOrNull(3000L) {
+                    try {
+                        val obstacle = Obstacle(
+                            id = id,
+                            latitude = lat,
+                            longitude = lon,
+                            type = entity.type,
+                            tags = s.selectedTags,
+                            photoUrl = s.photoUri.toString(),
+                            severity = s.severity,
+                            reporterId = reporterId
+                        )
+                        obstacleRepo.reportObstacle(obstacle)
+                        withContext(Dispatchers.IO) {
+                            obstacleDao.updateUploadStatus(id, true)
+                        }
+                    } catch (_: Exception) {
+                        // Saved locally; will sync later
+                    }
+                }
+
+                _state.value = _state.value.copy(
+                    isSubmitting = false,
+                    submitted = true,
+                    scoutPoints = _state.value.scoutPoints + 20,
+                    scoutBadgeTitle = resCtx.getString(R.string.scout_badge_active)
+                )
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    isSubmitting = false,
+                    error = t.message ?: "Failed to save obstacle report"
+                )
+            }
         }
     }
 }
