@@ -112,6 +112,28 @@
     <string name="map_filter_recalculated_speech">已根據「%1$s」重新計算路線。</string>
     <string name="map_filter_cleared_speech">已清除篩選，顯示所有無障礙路線。</string>
 
+    <!-- Login / Sign Up / Guest Welcome Flow -->
+    <string name="auth_welcome_title">登入 NavEase</string>
+    <string name="auth_login">登入</string>
+    <string name="auth_sign_up">註冊</string>
+    <string name="auth_continue_as_guest">以訪客身份繼續</string>
+    <string name="auth_email_hint">電郵地址</string>
+    <string name="auth_password_hint">密碼</string>
+    <string name="auth_confirm_password_hint">確認密碼</string>
+    <string name="auth_back">返回</string>
+    <string name="auth_logging_in">登入中…</string>
+    <string name="auth_signing_up">註冊中…</string>
+
+    <!-- Demographic-based Default Settings -->
+    <string name="demographic_title">請告訴我們多一點關於您</string>
+    <string name="demographic_description">我們會為您設定預設的無障礙功能，您之後也可以隨時在設定中更改。</string>
+    <string name="demographic_vision">我有視力障礙</string>
+    <string name="demographic_hearing">我有聽力障礙</string>
+    <string name="demographic_mobility">我有行動不便</string>
+    <string name="demographic_elderly">我是長者用戶</string>
+    <string name="demographic_none">以上皆不是 / 不願透露</string>
+    <string name="demographic_continue">繼續</string>
+
     <!-- AR Obstacle Scanner Overlay -->
     <string name="ar_hud_title">AR 無障礙環境掃描器</string>
     <string name="ar_hud_scanning">AR 路面及坡度掃描進行中</string>

@@ -112,6 +112,28 @@
     <string name="map_filter_recalculated_speech">Route recalculated for %1$s.</string>
     <string name="map_filter_cleared_speech">Filters cleared. Showing all step-free routes.</string>
 
+    <!-- Login / Sign Up / Guest Welcome Flow -->
+    <string name="auth_welcome_title">Sign in to NavEase</string>
+    <string name="auth_login">Log In</string>
+    <string name="auth_sign_up">Sign Up</string>
+    <string name="auth_continue_as_guest">Continue as Guest</string>
+    <string name="auth_email_hint">Email</string>
+    <string name="auth_password_hint">Password</string>
+    <string name="auth_confirm_password_hint">Confirm Password</string>
+    <string name="auth_back">Back</string>
+    <string name="auth_logging_in">Logging in…</string>
+    <string name="auth_signing_up">Signing up…</string>
+
+    <!-- Demographic-based Default Settings -->
+    <string name="demographic_title">Tell us about yourself</string>
+    <string name="demographic_description">We\'ll set up some default accessibility settings for you. You can always change these later in Settings.</string>
+    <string name="demographic_vision">I have a vision impairment</string>
+    <string name="demographic_hearing">I have a hearing impairment</string>
+    <string name="demographic_mobility">I have a mobility impairment</string>
+    <string name="demographic_elderly">I am an elderly user</string>
+    <string name="demographic_none">None of these / Prefer not to say</string>
+    <string name="demographic_continue">Continue</string>
+
     <!-- AR Obstacle Scanner Overlay -->
     <string name="ar_hud_title">AR ACCESSIBILITY SCANNER</string>
     <string name="ar_hud_scanning">AR Surface &amp; Slope Scan Active</string>
