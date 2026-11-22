@@ -13,6 +13,12 @@
     <string name="lang_english">English</string>
     <string name="welcome_to_use_app">歡迎使用\nNAV EASE</string>
 
+    <!-- Map Accessibility Features & Voice Navigation -->
+    <string name="map_stairs">樓梯</string>
+    <string name="map_ramp">斜道</string>
+    <string name="map_elevator">升降機</string>
+    <string name="tts_cantonese_missing">此裝置未安裝廣東話語音數據。</string>
+
     <!-- Turn-by-Turn Navigation Instructions -->
     <string name="nav_head_towards">向目的地前進</string>
     <string name="nav_turn_right">向右轉</string>
