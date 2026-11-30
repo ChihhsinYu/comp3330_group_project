@@ -3,7 +3,6 @@ package com.example.myapplication.ui.screens
 import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.speech.tts.TextToSpeech
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +43,16 @@ fun MapScreen(
     obstacles: List<ObstacleEntity>,
     routePoints: List<GeoPoint>,
     activeFilters: Set<String> = emptySet(),
+    originName: String = "Central MTR Station",
+    originSearchQuery: String = "",
+    originSearchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
+    isLocatingUser: Boolean = false,
+    destinationSearchQuery: String = "",
+    destinationSearchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
+    onFetchCurrentLocation: () -> Unit = {},
+    onOriginQueryChanged: (String) -> Unit = {},
+    onSelectOrigin: (HkPlace) -> Unit = {},
+    onDestinationQueryChanged: (String) -> Unit = {},
     onPlaceSelected: (HkPlace) -> Unit = {},
     onToggleFilter: (String) -> Unit = {},
     onAddObstacle: (GeoPoint) -> Unit,
@@ -66,11 +75,11 @@ fun MapScreen(
                 if (zhHkResult == TextToSpeech.LANG_MISSING_DATA ||
                     zhHkResult == TextToSpeech.LANG_NOT_SUPPORTED
                 ) {
-                    engine.setLanguage(Locale.TRADITIONAL_CHINESE)
+                    engine.language = Locale.TRADITIONAL_CHINESE
                 }
             }
         } else {
-            engine.setLanguage(Locale.US)
+            engine.language = Locale.US
         }
     }
 
@@ -97,9 +106,7 @@ fun MapScreen(
         }
     }
 
-    var searchQuery by remember { mutableStateOf("") }
     var selectedPlace by remember { mutableStateOf<HkPlace?>(null) }
-    var searchResults by remember { mutableStateOf<List<HkPlace>>(HongKongLocationSearchEngine.hkPlaces) }
     var activeRouteSteps by remember { mutableStateOf<List<String>>(emptyList()) }
 
     val droppedPinSpeech = stringResource(R.string.map_speak_dropped_pin)
@@ -121,17 +128,20 @@ fun MapScreen(
             }
         }
 
+        val startDisplayName = originName
         if (place != null) {
             val displayName = if (isCantonese && place.nameZh.isNotBlank()) place.nameZh else place.nameEn
-            steps.add(context.getString(R.string.map_step_start, displayName))
+            steps.add(context.getString(R.string.map_step_start, "$startDisplayName → $displayName"))
             steps.add(context.getString(R.string.map_step_tactile))
             steps.add(context.getString(R.string.map_step_access_info, place.accessibilityNoteEn))
             steps.add(context.getString(R.string.map_step_arrived, displayName))
+        } else {
+            steps.add(context.getString(R.string.map_step_start, startDisplayName))
         }
         activeRouteSteps = steps
     }
 
-    LaunchedEffect(selectedPlace, activeFilters) {
+    LaunchedEffect(selectedPlace, activeFilters, originName) {
         rebuildRouteSteps(selectedPlace, activeFilters)
     }
 
@@ -146,19 +156,19 @@ fun MapScreen(
         }
     }
 
-    fun performSearch(query: String) {
-        searchQuery = query
-        searchResults = HongKongLocationSearchEngine.searchPlaces(query)
-    }
-
-    fun selectDestination(place: HkPlace) {
+    fun handleDestinationSelection(place: HkPlace) {
         selectedPlace = place
         val displayName = if (isCantonese && place.nameZh.isNotBlank()) place.nameZh else place.nameEn
-        searchQuery = displayName
         val note = place.accessibilityNoteEn
         speakForBlind(context.getString(R.string.map_speak_selected_dest, displayName, note))
         onPlaceSelected(place)
         rebuildRouteSteps(place, activeFilters)
+    }
+
+    fun handleOriginSelection(place: HkPlace) {
+        onSelectOrigin(place)
+        val displayName = if (isCantonese && place.nameZh.isNotBlank()) place.nameZh else place.nameEn
+        speakForBlind("Set origin to $displayName")
     }
 
     val visibleObstacles = remember(obstacles, activeFilters) {
@@ -231,6 +241,12 @@ fun MapScreen(
                             .color(AndroidColor.parseColor(routeColor))
                             .width(7f)
                     )
+                    map.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            points.first(),
+                            15.0
+                        )
+                    )
                 }
 
                 visibleObstacles.forEach { obstacle ->
@@ -249,12 +265,6 @@ fun MapScreen(
                             .position(MapLibreLatLng(place.location.latitude, place.location.longitude))
                             .title(markerName)
                     )
-                    map.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                            MapLibreLatLng(place.location.latitude, place.location.longitude),
-                            15.0
-                        )
-                    )
                 }
             }
         )
@@ -267,40 +277,108 @@ fun MapScreen(
                 .padding(12.dp)
                 .align(Alignment.TopCenter)
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { performSearch(it) },
-                label = { Text(stringResource(R.string.map_search_hint)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.medium)
-                    .semantics { contentDescription = searchCd }
-            )
-            if (searchQuery.isNotBlank() && searchResults.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-                ) {
-                    LazyColumn(modifier = Modifier.heightIn(max = 200.dp)) {
-                        items(searchResults) { place ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { selectDestination(place) }
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("${place.nameEn} (${place.nameZh})", fontWeight = FontWeight.Bold)
-                                    Text(place.accessibilityNoteEn, style = MaterialTheme.typography.bodySmall)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    // Origin Row
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = if (originSearchQuery.isNotBlank()) originSearchQuery else originName,
+                            onValueChange = { onOriginQueryChanged(it) },
+                            label = { Text(stringResource(R.string.map_origin_hint)) },
+                            singleLine = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { contentDescription = "Origin start location input" }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                onFetchCurrentLocation()
+                                speakForBlind("Locating current GPS position")
+                            },
+                            enabled = !isLocatingUser,
+                            modifier = Modifier.height(56.dp)
+                        ) {
+                            Text(if (isLocatingUser) stringResource(R.string.map_locating) else stringResource(R.string.map_use_gps))
+                        }
+                    }
+
+                    if (originSearchQuery.isNotBlank() && originSearchResults.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                        ) {
+                            LazyColumn(modifier = Modifier.heightIn(max = 160.dp)) {
+                                items(originSearchResults) { place ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { handleOriginSelection(place) }
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("${place.nameEn} (${place.nameZh})", fontWeight = FontWeight.Bold)
+                                            Text(place.accessibilityNoteEn, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                    HorizontalDivider()
                                 }
                             }
-                            HorizontalDivider()
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    // Destination Row
+                    OutlinedTextField(
+                        value = destinationSearchQuery,
+                        onValueChange = { onDestinationQueryChanged(it) },
+                        label = { Text(stringResource(R.string.map_destination_hint)) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = searchCd }
+                    )
+
+                    if (destinationSearchQuery.isNotBlank() && destinationSearchResults.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                        ) {
+                            LazyColumn(modifier = Modifier.heightIn(max = 160.dp)) {
+                                items(destinationSearchResults) { place ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { handleDestinationSelection(place) }
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("${place.nameEn} (${place.nameZh})", fontWeight = FontWeight.Bold)
+                                            Text(place.accessibilityNoteEn, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                    HorizontalDivider()
+                                }
+                            }
                         }
                     }
                 }
             }
+
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 8.dp)

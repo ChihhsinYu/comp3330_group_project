@@ -19,6 +19,10 @@
     <string name="map_ramp">Ramp</string>
     <string name="map_elevator">Elevator</string>
     <string name="map_wheelchair_access">Wheelchair Access</string>
+    <string name="map_origin_hint">Origin / Start Location</string>
+    <string name="map_destination_hint">Destination in Hong Kong</string>
+    <string name="map_use_gps">📍 GPS</string>
+    <string name="map_locating">Locating…</string>
     <string name="map_search_hint">Search Hong Kong Destination</string>
     <string name="map_search_cd">Hong Kong route search input</string>
     <string name="map_guidance_title">Accessible HK Route Guidance</string>

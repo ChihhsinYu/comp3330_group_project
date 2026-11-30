@@ -105,7 +105,7 @@ fun CameraCaptureScreen(onPhotoCaptured: (Uri) -> Unit) {
         try {
             val provider = ProcessCameraProvider.getInstance(context).get()
             val preview = Preview.Builder().build().also {
-                it.setSurfaceProvider(previewView.surfaceProvider)
+                it.surfaceProvider = previewView.surfaceProvider
             }
             provider.unbindAll()
             provider.bindToLifecycle(

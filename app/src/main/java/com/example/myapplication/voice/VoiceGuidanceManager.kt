@@ -38,11 +38,11 @@ class VoiceGuidanceManager(context: Context) {
                 if (zhHkResult == TextToSpeech.LANG_MISSING_DATA ||
                     zhHkResult == TextToSpeech.LANG_NOT_SUPPORTED
                 ) {
-                    tts.setLanguage(Locale.TRADITIONAL_CHINESE)
+                    tts.language = Locale.TRADITIONAL_CHINESE
                 }
             }
         } else {
-            tts.setLanguage(Locale.US)
+            tts.language = Locale.US
         }
     }
 
