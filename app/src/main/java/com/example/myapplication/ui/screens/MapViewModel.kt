@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.map
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.local.ObstacleDao
@@ -10,7 +11,9 @@ import com.example.myapplication.util.GeoPoint
 import com.example.myapplication.util.HkPlace
 import com.example.myapplication.util.HongKongLocationSearchEngine
 import com.example.myapplication.util.RouteStep
+import com.example.myapplication.voice.LocationTracker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,9 +28,16 @@ import java.util.UUID
 import javax.inject.Inject
 
 data class MapUiState(
+    val originName: String = "Central MTR Station",
+    val originLocation: GeoPoint = GeoPoint(22.2819, 114.1581),
+    val originSearchQuery: String = "",
+    val originSearchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
+    val isLocatingUser: Boolean = false,
+
     val searchQuery: String = "",
     val searchResults: List<HkPlace> = HongKongLocationSearchEngine.hkPlaces,
     val selectedPlace: HkPlace? = null,
+
     val routePoints: List<GeoPoint> = emptyList(),
     val activeTagFilters: Set<String> = emptySet(),
     val isRerouting: Boolean = false
@@ -35,9 +45,12 @@ data class MapUiState(
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val obstacleRepo: ObstacleRepository,
     private val obstacleDao: ObstacleDao
 ) : ViewModel() {
+
+    private val locationTracker = LocationTracker(context)
 
     private val _remoteObstacles = MutableStateFlow<List<ObstacleEntity>>(emptyList())
 
@@ -66,6 +79,27 @@ class MapViewModel @Inject constructor(
 
     init {
         loadHongKongObstacles()
+        recalculateRoute()
+    }
+
+    fun fetchAndSetCurrentLocation() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLocatingUser = true) }
+            val currentLoc = locationTracker.getLastLocation(context)
+            if (currentLoc != null) {
+                _uiState.update { state ->
+                    state.copy(
+                        originName = "Current GPS Location",
+                        originLocation = currentLoc,
+                        originSearchQuery = "",
+                        isLocatingUser = false
+                    )
+                }
+                recalculateRoute()
+            } else {
+                _uiState.update { it.copy(isLocatingUser = false) }
+            }
+        }
     }
 
     fun loadHongKongObstacles() {
@@ -95,8 +129,29 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    fun onOriginQueryChanged(query: String) {
+        val results = HongKongLocationSearchEngine.searchPlaces(query, context)
+        _uiState.update { state ->
+            state.copy(
+                originSearchQuery = query,
+                originSearchResults = results
+            )
+        }
+    }
+
+    fun selectOrigin(place: HkPlace) {
+        _uiState.update { state ->
+            state.copy(
+                originName = place.nameEn,
+                originLocation = place.location,
+                originSearchQuery = ""
+            )
+        }
+        recalculateRoute(_uiState.value.activeTagFilters)
+    }
+
     fun onSearchQueryChanged(query: String) {
-        val results = HongKongLocationSearchEngine.searchPlaces(query)
+        val results = HongKongLocationSearchEngine.searchPlaces(query, context)
         _uiState.update { state ->
             state.copy(
                 searchQuery = query,
@@ -178,12 +233,12 @@ class MapViewModel @Inject constructor(
     fun recalculateRoute(filters: Set<String> = _uiState.value.activeTagFilters) {
         _uiState.update { it.copy(isRerouting = true, activeTagFilters = filters) }
 
-        val startPoint = GeoPoint(22.2819, 114.1581)
+        val startPoint = _uiState.value.originLocation
         val destination = _uiState.value.selectedPlace
         val endPoint = if (destination != null) {
             GeoPoint(destination.location.latitude, destination.location.longitude)
         } else {
-            GeoPoint(22.2845, 114.1589)
+            GeoPoint(22.2855, 114.1588) // Fallback: IFC Mall
         }
 
         var latOffset = 0.0
@@ -212,10 +267,11 @@ class MapViewModel @Inject constructor(
         val points = listOf(startPoint, midPoint, endPoint)
         val steps = mutableListOf<RouteStep>()
 
-        val destName = destination?.nameEn ?: "Step-Free Waypoint"
+        val startName = _uiState.value.originName
+        val destName = destination?.nameEn ?: "Selected Destination"
         steps.add(
             RouteStep(
-                instruction = "Head towards $destName and proceed for 40 meters",
+                instruction = "Head from $startName towards $destName and proceed for 40 meters",
                 location = startPoint,
                 distanceMeters = 40.0,
                 isStepFree = true

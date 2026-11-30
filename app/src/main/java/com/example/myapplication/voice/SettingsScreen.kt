@@ -48,10 +48,10 @@ fun SettingsScreen(
                 if (LocaleHelper.getLanguage(context) == "zh") {
                     val res = engine.setLanguage(Locale.forLanguageTag("yue-HK"))
                     if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        engine.setLanguage(Locale("zh", "HK"))
+                        engine.language = Locale("zh", "HK")
                     }
                 } else {
-                    engine.setLanguage(Locale.US)
+                    engine.language = Locale.US
                 }
                 ttsReady = true
             }

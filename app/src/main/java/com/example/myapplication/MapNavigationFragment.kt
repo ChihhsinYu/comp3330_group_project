@@ -45,6 +45,26 @@ class MapNavigationFragment : Fragment() {
                     obstacles = obstacles,
                     routePoints = routePoints,
                     activeFilters = uiState.activeTagFilters,
+                    originName = uiState.originName,
+                    originSearchQuery = uiState.originSearchQuery,
+                    originSearchResults = uiState.originSearchResults,
+                    isLocatingUser = uiState.isLocatingUser,
+                    destinationSearchQuery = uiState.searchQuery,
+                    destinationSearchResults = uiState.searchResults,
+                    onFetchCurrentLocation = {
+                        viewModel.fetchAndSetCurrentLocation()
+                        walkingGuidanceViewModel.resetGuidance()
+                    },
+                    onOriginQueryChanged = { query ->
+                        viewModel.onOriginQueryChanged(query)
+                    },
+                    onSelectOrigin = { place ->
+                        viewModel.selectOrigin(place)
+                        walkingGuidanceViewModel.resetGuidance()
+                    },
+                    onDestinationQueryChanged = { query ->
+                        viewModel.onSearchQueryChanged(query)
+                    },
                     onPlaceSelected = { place ->
                         viewModel.selectPlace(place)
                         walkingGuidanceViewModel.resetGuidance()
