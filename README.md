@@ -17,7 +17,7 @@
 - **Test / Demo Device:** An Android Emulator (e.g., API 34/36) or a physical Android device with **Location**, **Camera**, and **Internet** access enabled
 
 ### 2. Project Setup
-1. **Clone or extract the repository** (`COMP3330_Group_Project`) to a local directory without spaces/issues if preferred, and open it in **Android Studio**.
+1. **Clone or extract the repository** (`COMP3330_Group_Project`) to a local directory and open it in **Android Studio**.
 2. **Configure `local.properties`:**
    - Ensure `local.properties` exists in the project root (do not commit machine-specific paths to Git).
    - Set `sdk.dir` to your local Android SDK path (use escaped backslashes or forward slashes on Windows), for example:
@@ -28,7 +28,9 @@
    - Place `google-services.json` inside the `app/` directory.
    - Ensure the package name in Firebase matches the app's `applicationId`.
    - In the Firebase Console, enable **Anonymous Authentication** and create **Cloud Firestore** (test mode for development; configure production security rules before public release).
-4. **Verify `gradle.properties`:**
+4. **Configure Map / Routing Keys (if applicable):**
+   - *[Add any required MapTiler/MapLibre/Google Maps API key, style URL, or `gradle.properties` / environment variable instructions here, or remove this bullet if no key is needed.]*
+5. **Verify `gradle.properties`:**
    - Confirm `android.useAndroidX=true` is set, and avoid mixing `alias(...)` and `id(...)` for the same Gradle plugin.
 
 ### 3. Build, Run & Test
