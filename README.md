@@ -1,6 +1,6 @@
 # NavEase (`COMP3330_Group_Project`)
 
-**NavEase** is an accessibility-first navigation and obstacle-awareness Android application designed to help users—especially those with mobility or visual impairments—navigate more safely and confidently across Hong Kong.
+**NavEase** is an accessibility-first navigation and obstacle-awareness Android application designed to help users, especially those with mobility or visual impairments, navigate more safely and confidently across Hong Kong.
 
 - **Course:** COMP3330
 - **Group:** Group 10
