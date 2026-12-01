@@ -57,6 +57,11 @@
 
 ---
 
+## App Trailer
+Watch the trailer of **NavEase** and see its key features and accessibility workflows in action: 
+
+---
+
 ## Credits & Acknowledgements
 - **Map Data & Mapping:** Map data © OpenStreetMap contributors / MapTiler / MapLibre
 - **On-Device Machine Learning:** Google ML Kit (Object Detection & Text Recognition)
