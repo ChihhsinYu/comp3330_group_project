@@ -60,7 +60,7 @@
 ---
 
 ## App Trailer
-Watch the trailer of **NavEase** and see its key features and accessibility workflows in action: 
+Watch the trailer of **NavEase** and see its key features and accessibility workflows in action: https://connecthkuhk-my.sharepoint.com/:v:/g/personal/u3619357_connect_hku_hk/IQDOhZtLnJkaTLwAf0pm3mBEAXUYgXwnOyLOkS4dRhhqcPU?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=5FraMl
 
 ---
 
